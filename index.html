@@ -1759,6 +1759,12 @@ function showVerdict(){
     PENDING={kind:'permit',caseId:CASE.id,me:store('sb_me')||'حد'};
     paintPay(); go('vPay');
   };
+  try{
+    var cb=document.querySelector('#vVerdict .cardbtns'); if(cb)cb.style.display=(stage==='wheel'||stage==='pay')?'none':'';
+    var cr=$('reactChips'); if(cr)cr.style.display=(stage==='wheel'||stage==='pay')?'none':'';
+    var cl=document.querySelector('#vVerdict .chipslbl'); if(cl)cl.style.display=(stage==='wheel'||stage==='pay')?'none':'';
+    var cw=$('cardShareWrap'); if(cw)cw.style.display=(stage==='card')?'':'none';
+  }catch(e){}
   if($('btnDownload'))$('btnDownload').disabled=(stage!=='card');
   if($('btnShareCard'))$('btnShareCard').disabled=(stage!=='card');
   var word,stampTxt,line='',state='';
