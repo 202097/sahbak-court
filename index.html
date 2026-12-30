@@ -342,6 +342,13 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
   <section class="view" id="vCase">
     <div class="body tight">
       <div class="eyebrow">قضية اليوم · الدائرة الاجتماعية</div>
+      <div id="caseGone" hidden style="text-align:center;padding:30px 4px 10px">
+        <div style="font-size:46px;line-height:1;opacity:.9">⚖️</div>
+        <h2 id="goneTitle" style="font-size:25px;margin:14px 0 8px">القضية دي مش موجودة</h2>
+        <p id="goneMsg" class="small" style="max-width:310px;margin:0 auto 22px;font-size:14px;line-height:1.8">يمكن اللينك ناقص أو القضية اتشالت. اطلب اللينك تاني من صاحب القضية، أو ابدأ واحدة جديدة.</p>
+        <button class="btn b-accent" id="btnGoneNew" style="max-width:280px;margin:0 auto">اعمل قضية جديدة</button>
+      </div>
+      <div id="caseBody">
       <h2 id="caseVs" style="font-size:30px;margin-bottom:2px">— <span class="ac" style="font-size:20px">ضد</span> —</h2>
       <div class="charge"><span class="q">«</span><span id="chargeText">—</span><span class="q">»</span></div>
       <div class="meta3" id="caseMeta"></div>
@@ -362,6 +369,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <p class="small" id="defenceTxt" style="color:var(--ivory);font-size:14px;line-height:1.85"></p>
       </div>
       <p class="small" id="caseMsg" style="margin-top:14px;min-height:18px"></p>
+      </div>
     </div>
     <div class="dock" id="voteDock">
       <div class="hint" id="voteHint">صوتك بيتحسب مع الشلة · النتيجة بتظهر على طول</div>
@@ -683,15 +691,19 @@ var Data=(function(){
     latestLive:async function(){try{var r=await j('cases?status=eq.live&select=id,accused,creator_name,charge,created_at&order=created_at.desc&limit=1');return r&&r[0];}catch(e){return null;}},
     createCase:async function(p){
       var body=Object.assign({},p);
+      async function post(b){
+        var r=await fetch(SB+'/rest/v1/cases',{method:'POST',headers:Object.assign({'Prefer':'return=representation'},H),body:JSON.stringify(b)});
+        if(!r.ok){var t=await r.text();throw new Error(t||'api');}
+        var txt=await r.text();var row=txt?JSON.parse(txt):null;
+        return (Array.isArray(row)?row[0]:row)||null;
+      }
       try{
-        await j('cases',{method:'POST',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify(body)});
-        return true;
+        return (await post(body))||true;
       }catch(e){
         var m=String(e.message||'');
         if(/column|schema/i.test(m)){
           delete body.happened_at;delete body.place;delete body.witness;
-          await j('cases',{method:'POST',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify(body)});
-          return true;
+          return (await post(body))||true;
         }
         throw e;
       }
@@ -823,6 +835,7 @@ async function loadHome(){
     if(c&&c.id){
       $('homeCaseTxt').textContent=(c.creator_name||'حد')+' ضد '+c.accused;
       $('homeCaseBtn').onclick=function(){location.href=base+'?c='+encodeURIComponent(c.id);};
+  if($('btnGoneNew'))$('btnGoneNew').onclick=function(){location.href=base;};
       $('homeCase').hidden=false;
     }else{$('homeCase').hidden=true;}
   }catch(e){$('homeCase').hidden=true;}
@@ -951,10 +964,10 @@ $('payDone').addEventListener('click',async function(){
   if(PENDING.brand)payload.penalty_brand=PENDING.brand;
   if(ROOM&&ROOM.id)payload.room_id=ROOM.id;
   try{
-    await Data.createCase(payload);
+    var saved=await Data.createCase(payload);
     notify('قضية جديدة',REF+' · '+PENDING.name+' · '+($('payTx').value||'—'));
     sstore('sb_ref','');sstore('sb_draft','');
-    var created=(MOCK&&window.__MOCKCASE)?window.__MOCKCASE:payload;
+    var created=(MOCK&&window.__MOCKCASE)?window.__MOCKCASE:((saved&&saved.id)?saved:payload);
     showCode(created);
   }catch(e){
     b.disabled=false; b.textContent='حوّلت — افتح القضية';
@@ -1095,7 +1108,8 @@ async function startCase(id){
   $('caseVs').textContent='بيفتح…';
   try{
     var c=await Data.getCase(id);
-    if(!c){$('caseVs').textContent='القضية دي مش موجودة';$('caseMsg').textContent='يمكن اللينك ناقص أو القضية اتشالت.';$('voteDock').hidden=true;return;}
+    if(!c){showGone('القضية دي مش موجودة','يمكن اللينك ناقص أو القضية اتشالت. اطلب اللينك تاني من صاحب القضية، أو ابدأ واحدة جديدة.');return;}
+    $('caseGone').hidden=true;$('caseBody').hidden=false;
     CASE=c;
     document.title='قضية على '+c.accused+' — محكمة الشلة';
     VOTES=await Data.votes(id);
@@ -1107,10 +1121,13 @@ async function startCase(id){
       $('voteHint').textContent='صوتك اتسجل: '+(MYVOTE==='guilty'?'مذنب':'بريء')+' · القضية لسه مفتوحة لحد '+whenStr(c.closes_at);
     }
   }catch(e){
-    $('caseVs').textContent='مش قادرين نوصل';
-    $('caseMsg').textContent='جرّب تحدّث الصفحة.';
-    $('voteDock').hidden=true;
+    showGone('مش قادرين نوصل للقضية','يمكن النت قطع. جرّب تحدّث الصفحة، ولو فضلت المشكلة اطلب اللينك تاني.');
   }
+}
+function showGone(title,msg){
+  $('caseGone').hidden=false;$('caseBody').hidden=true;$('voteDock').hidden=true;
+  $('goneTitle').textContent=title;$('goneMsg').textContent=msg;
+  document.title='القضية دي مش موجودة — محكمة الصحاب';
 }
 async function castVote(v){
   if(!CASE)return;
