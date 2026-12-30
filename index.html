@@ -164,6 +164,47 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
     <p class="note">القضية بتتفتح في ثانية، واللينك بيتبعت لصاحبك يدافع عن نفسه. الشلة بتصوّت، والحكم بيطلع بنتيجة حقيقية. مفيش حسابات، مفيش فلوس، ومفيش بيانات غير اسم أول.</p>
   </section>
 
+  <section id="viewPay" hidden>
+    <header class="hdr">
+      <div class="eyebrow">محكمة الصحاب · إيصال سداد</div>
+      <h1>رسوم رفع القضية</h1>
+      <div class="sub">جنيه واحد · تحويل يدوي على إنستاباي</div>
+    </header>
+    <div class="meta">
+      <div><span>المبلغ</span><b>١ جنيه</b></div>
+      <div><span>الطريقة</span><b>إنستاباي</b></div>
+      <div><span>الحالة</span><b id="payState">مستني التحويل</b></div>
+    </div>
+    <div class="sec">
+      <div class="sec-h">الكود المرجعي</div>
+      <div class="accused" id="payRef" style="letter-spacing:.2em">—</div>
+      <p class="tiny" style="margin:6px 0 0">اكتب الكود ده في خانة الملاحظات وقت التحويل، عشان نعرف التحويل بتاعك.</p>
+    </div>
+    <div class="sec">
+      <div class="sec-h">عنوان إنستاباي</div>
+      <div class="charge" id="payIban" dir="ltr" style="text-align:left;font-family:'Cairo',sans-serif;font-weight:700;font-size:15px;letter-spacing:.05em">IPA_HERE</div>
+    </div>
+    <div class="sec">
+      <div class="sec-h">خطوات التحويل</div>
+      <div class="punish">١) افتح تطبيق البنك واختار إنستاباي.<br>٢) حوّل <b>جنيه واحد</b> على العنوان اللي فوق.<br>٣) اكتب الكود <b id="payRef2">—</b> في خانة الملاحظات.<br>٤) ارجع هنا ودوس «دفعت» — اللينك بيطلع على طول.</div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-guilty" id="payDone">دفعت</button>
+      <button class="btn btn-ghost" id="payBack">ارجع</button>
+    </div>
+    <p class="tiny center" id="payMsg"></p>
+  </section>
+
+  <section id="viewAdmin" hidden>
+    <header class="hdr">
+      <div class="eyebrow">محكمة الصحاب · إدارة</div>
+      <h1>القضايا والتحويلات</h1>
+      <div class="sub">مراجعة يدوية · مش مربوطة من الموقع</div>
+    </header>
+    <div id="adminList" style="display:grid;gap:8px;margin-top:14px"></div>
+    <p class="tiny" id="adminMsg"></p>
+  </section>
+
   <section id="viewCase" hidden>
     <svg class="stamp" viewBox="0 0 100 100" aria-hidden="true">
       <defs><path id="circ" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs>
@@ -252,13 +293,15 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
     <div class="sec"><div class="sec-h">قضايا اتعملت</div><div class="accused" id="stCases">—</div></div>
     <div class="sec"><div class="sec-h">أصوات اتسجلت</div><div class="accused" id="stVotes">—</div></div>
     <div class="sec"><div class="sec-h">قضايا من متصفح كان صوّت قبل كده</div><div class="accused" id="stVC">—</div></div>
+    <div class="sec"><div class="sec-h">قضايا اتعلن إنها اتدفعت</div><div class="accused" id="stClaimed">—</div></div>
+    <div class="sec"><div class="sec-h">قضايا اتأكد دفعها</div><div class="accused" id="stVerified">—</div></div>
   </section>
 
   <div class="loading" id="loading" hidden>بيفتح الملف…</div>
   <div class="err" id="errBox" hidden></div>
 </main>
 
-<div class="foot">محكمة الصحاب · صفحة هزار · مفيش حسابات ولا دفع، والاسم الأول بس هو اللي بيتسجل.<br><span id="footUrl" dir="ltr" style="display:inline-block"></span></div>
+<div class="foot">محكمة الصحاب · صفحة هزار · مفيش حسابات، ومفيش دفع أونلاين — جنيه على إنستاباي وبس. والاسم الأول بس هو اللي بيتسجل.<br><span id="footUrl" dir="ltr" style="display:inline-block"></span></div>
 <script>
 (function(){
   var SB='https://wehjuasiqbesrnnvlbjx.supabase.co';
@@ -300,23 +343,41 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
   function caseNo(id){var n=100+hash(id)%900;return '٢٠٢٦ / '+ar(('00'+n).slice(-3));}
   function today(){var d=new Date();try{return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});}catch(e){return ar(d.getDate())+'/'+ar(d.getMonth()+1)+'/'+ar(d.getFullYear());}}
 
-  if(new URLSearchParams(location.search).get('stats')==='1'){startStats();}
+  if(new URLSearchParams(location.search).get('admin')==='1'){startAdmin();}
+  else if(new URLSearchParams(location.search).get('stats')==='1'){startStats();}
   else if(caseId){startCase(caseId);}else{hide($('loading'));show($('viewCreate'));}
 
-  $('createForm').addEventListener('submit',async function(ev){
+  var PENDING=null,REF=null;
+  $('createForm').addEventListener('submit',function(ev){
     ev.preventDefault();
-    var msg=$('formMsg'),btn=$('submitBtn');
+    var msg=$('formMsg');
     var name=$('accusedInp').value.replace(/[<>\r\n]/g,'').trim().slice(0,24);
     if(!name){msg.textContent='اكتب اسم صاحبك الأول.';return;}
     var ch=document.querySelector('input[name=charge]:checked').value;
     var pe=document.querySelector('input[name=penalty]:checked').value;
-    btn.disabled=true;msg.textContent='بترفع القضية…';
+    REF=String(1000+Math.floor(Math.random()*9000));
+    PENDING={name:name,ch:ch,pe:pe};
+    $('payRef').textContent=REF;
+    $('payRef2').textContent=REF;
+    $('payMsg').textContent='';
+    $('payState').textContent='مستني التحويل';
+    $('payDone').disabled=false;
+    msg.textContent='';
+    hide($('viewCreate'));show($('viewPay'));
+    document.title='رسوم رفع القضية — محكمة الصحاب';
+    window.scrollTo(0,0);
+  });
+  $('payBack').addEventListener('click',function(){hide($('viewPay'));show($('viewCreate'));document.title='محكمة الصحاب';});
+
+  $('payDone').addEventListener('click',async function(){
+    if(!PENDING)return;
+    var btn=this;btn.disabled=true;$('payMsg').textContent='بنتحقق ونفتح القضية…';
     var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
     try{
-      var r=await fetch(SB+'/rest/v1/cases',{method:'POST',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({id:id,accused:name,charge:ch,penalty:pe,token:getAnon()||null})});
+      var r=await fetch(SB+'/rest/v1/cases',{method:'POST',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({id:id,accused:PENDING.name,charge:PENDING.ch,penalty:PENDING.pe,token:getAnon()||null,ref_code:REF,payment_claimed:true})});
       if(!r.ok)throw new Error(await r.text());
       location.href=base+'?c='+id;
-    }catch(e){btn.disabled=false;msg.textContent='مش عارفين نرفع القضية دلوقتي. جرّب تاني.';}
+    }catch(e){btn.disabled=false;$('payMsg').textContent='مش عارفين نفتح القضية دلوقتي. جرّب تاني.';}
   });
 
   async function startCase(id){
@@ -404,8 +465,52 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
       $('stCases').textContent=ar(s.cases_created);
       $('stVotes').textContent=ar(s.votes_submitted);
       $('stVC').textContent=ar(s.voter_creators);
+      $('stClaimed').textContent=ar(s.claimed||0);
+      $('stVerified').textContent=ar(s.verified||0);
       hide($('loading'));show($('viewStats'));
     }catch(e){fail('مش قادرين نجيب الأرقام دلوقتي.');}
+  }
+
+  async function startAdmin(){
+    hide($('viewCreate'));show($('loading'));document.title='إدارة — محكمة الصحاب';
+    try{
+      var r=await fetch(SB+'/rest/v1/admin_cases?select=*&order=created_at.desc',{headers:H});
+      var rows=await r.json();
+      if(!r.ok)throw new Error('admin');
+      renderAdmin(rows);
+      hide($('loading'));show($('viewAdmin'));
+    }catch(e){fail('مش قادرين نجيب القضايا دلوقتي.');}
+  }
+  function fmtDate(v){try{return new Date(v).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+  function renderAdmin(rows){
+    var box=$('adminList');box.textContent='';
+    $('adminMsg').textContent=rows.length? (ar(rows.length)+' قضية') : 'مفيش قضايا لسه.';
+    rows.forEach(function(c){
+      var row=document.createElement('div');row.className='opt';row.style.cssText='flex-wrap:wrap;gap:8px';
+      var t=document.createElement('span');t.style.cssText='flex:1 1 100%;text-align:right;font-size:12.5px;line-height:1.7';
+      t.textContent='كود '+(c.ref_code||'—')+' · '+c.accused+' · '+ar(c.votes||0)+' صوت · '+fmtDate(c.created_at)+' · '+(c.payment_verified?'اتأكد':(c.payment_claimed?'متعلن':'لسه'));
+      row.appendChild(t);
+      var b1=document.createElement('button');b1.className='btn btn-ghost';b1.style.cssText='flex:1;padding:8px;font-size:12px';
+      b1.textContent=c.payment_verified?'اتأكد ✓':'تم التحويل';b1.disabled=!!c.payment_verified;
+      b1.addEventListener('click',function(){adminAct(c.id,'verify');});
+      var b2=document.createElement('button');b2.className='btn btn-ghost';b2.style.cssText='flex:1;padding:8px;font-size:12px';
+      b2.textContent='امسح';
+      b2.addEventListener('click',function(){if(confirm('تحذف القضية وكل أصواتها؟'))adminAct(c.id,'delete');});
+      row.appendChild(b1);row.appendChild(b2);
+      box.appendChild(row);
+    });
+  }
+  async function adminAct(id,kind){
+    try{
+      if(kind==='verify'){
+        var r=await fetch(SB+'/rest/v1/cases?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({payment_verified:true})});
+        if(!r.ok)throw new Error('patch');
+      }else{
+        var d=await fetch(SB+'/rest/v1/cases?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:Object.assign({'Prefer':'return=minimal'},H)});
+        if(!d.ok)throw new Error('del');
+      }
+      startAdmin();
+    }catch(e){$('adminMsg').textContent='العملية مرفوضة. جرّب تاني.';}
   }
 
   function waMsg(){
