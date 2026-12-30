@@ -322,8 +322,8 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <div style="background:#efe6d6;color:#141312;border-radius:14px;padding:18px 16px;margin:10px 0 14px;box-shadow:0 8px 26px rgba(0,0,0,.35);position:relative">
         <div style="height:10px;background:repeating-linear-gradient(45deg,#141312 0 10px,#d4a024 10px 20px);border-radius:3px;margin:-6px -4px 14px"></div>
         <div style="font-family:var(--kufi);font-size:10.5px;letter-spacing:.16em;color:#6b6456">محكمة الصحاب · قسم المحاضر</div>
-        <h1 id="payAmount" style="font-size:32px;margin:6px 0 2px;color:#141312">رسوم رفع القضية: ١ جنيه</h1>
-        <p id="payNote" style="font-size:12.5px;line-height:1.8;color:#5d5749;margin:0">المحضر مش بيشتغل ببلاش.</p>
+        <h1 id="payAmount" style="font-size:32px;margin:6px 0 2px;color:#141312">رسوم المحضر: ١ جنيه</h1>
+        <p id="payNote" style="font-size:12.5px;line-height:1.8;color:#5d5749;margin:0">الكارت المختوم بيتنزّل بعد المحضر.</p>
         <div style="margin-top:12px;border-top:1px dashed #b9ad93;padding:10px 0 14px;font-size:12px;color:#5d5749">
           <div style="display:flex;justify-content:space-between;padding:3px 0"><span>التصريح</span><b id="payRef2" style="color:#141312">٢٤ ساعة</b></div>
           
@@ -342,7 +342,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       </div>
       <div class="panel" style="margin-top:6px">
         <div class="prow"><span>كود القضية</span><b id="payRef" style="letter-spacing:.16em;direction:ltr">—</b></div>
-        <div class="prow"><span id="payWhat">قضية فردية</span><b id="payAmount2">١ جنيه</b></div>
+        <div class="prow"><span id="payWhat">محضر الكارت</span><b id="payAmount2">١ جنيه</b></div>
         <div class="prow"><span>الوسيلة</span><b>إنستاباي / فودافون كاش</b></div>
         <div class="prow"><span>الحالة</span><b id="payState">مستنيين التحويل</b></div>
       </div>
@@ -448,6 +448,16 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <div class="eyebrow" style="margin-bottom:6px">المحكمة بتحدد العقوبة</div>
         <canvas id="wheel" width="520" height="520" style="width:230px;height:230px;cursor:pointer;touch-action:manipulation"></canvas>
         <div id="wheelRes" style="font-family:var(--kufi);font-size:16px;color:var(--muted);min-height:24px;text-align:center;margin-top:6px">دوس على العجلة</div>
+      </div>
+      <div id="payInline" hidden style="text-align:center;margin:8px 0 2px;cursor:pointer">
+        <div class="eyebrow" style="margin-bottom:8px">شباك المحضر</div>
+        <div style="background:#efe6d6;color:#141312;border-radius:14px;padding:16px 14px;box-shadow:0 8px 26px rgba(0,0,0,.35);position:relative">
+          <div style="height:9px;background:repeating-linear-gradient(45deg,#141312 0 10px,#d4a024 10px 20px);border-radius:3px;margin:-8px -2px 12px"></div>
+          <div style="font-family:var(--kufi);font-size:10.5px;letter-spacing:.16em;color:#6b6456">قسم المحاضر</div>
+          <div style="font-size:30px;font-weight:800;margin:4px 0 2px">١ جنيه</div>
+          <div style="font-size:12.5px;color:#5d5749;line-height:1.7">عشان الكارت يتختم وينزل</div>
+          <div style="position:absolute;left:12px;bottom:2px;border:2px dashed #c81e1e;color:#c81e1e;border-radius:7px;padding:3px 8px;font-family:var(--naskh);font-weight:700;font-size:11px;transform:rotate(-7deg);opacity:.7">محضر</div>
+        </div>
       </div>
       <div class="vcard" id="vcard">
         <div class="hazard"></div>
@@ -1239,11 +1249,11 @@ $('payBack').addEventListener('click',function(){go('vCreate');});
 function paintPay(){
   var amt=(PENDING&&PENDING.kind==='room')?(PENDING.size||4):1;
   var isRoom=PENDING&&PENDING.kind==='room';
-  $('payAmount').textContent='رسوم رفع القضية: '+ar(amt)+' جنيه';
+  $('payAmount').textContent=(isRoom?'رسوم القاعة: ':'رسوم المحضر: ')+ar(amt)+' جنيه';
   $('payAmount2').textContent=ar(amt)+' جنيه';
   if($('payRef2'))$('payRef2').textContent='٢٤ ساعة';
-  $('payWhat').textContent=isRoom?('قاعة · '+ar(amt)+' أشخاص'):'قضية فردية';
-  $('payNote').textContent=isRoom?'قاعة الشلة: تدفع مرة واحدة، ويطلع كود واحد يدخل بيه الكل ببلاش.':'رسوم فتح القضية. اللي بيحكم مش بيدفع حاجة.';
+  $('payWhat').textContent=isRoom?('قاعة · '+ar(amt)+' أشخاص'):'محضر الكارت';
+  $('payNote').textContent=isRoom?'قاعة الشلة: تدفع مرة واحدة، ويطلع كود واحد يدخل بيه الكل ببلاش.':'الكارت المختوم بيتنزّل بعد المحضر. القضية والتصويت ببلاش.';
   $('payRef').textContent=((CASE&&CASE.ref_code)||REF||'—');
   $('payDone').textContent=isRoom?'القاعة':'الكارت';
   if($('btnSendReceipt')){
@@ -1754,11 +1764,12 @@ function showVerdict(){
   if($('vwheelWrap'))$('vwheelWrap').hidden=(stage!=='wheel');
   if($('vcard'))$('vcard').style.display=(stage==='wheel'||stage==='pay')?'none':'';
   if($('cardShareWrap'))$('cardShareWrap').hidden=(stage!=='card');
-  if($('btnPayCard'))$('btnPayCard').hidden=(stage!=='pay');
-  if($('btnPayCard'))$('btnPayCard').onclick=function(){
-    PENDING={kind:'permit',caseId:CASE.id,me:store('sb_me')||'حد'};
-    paintPay(); go('vPay');
+  var openPay=function(){
+    try{PENDING={kind:'permit',caseId:CASE.id,me:store('sb_me')||'حد'}; paintPay();}catch(e){}
+    go('vPay');
   };
+  if($('btnPayCard')){$('btnPayCard').hidden=(stage!=='pay'); $('btnPayCard').textContent='المحضر'; $('btnPayCard').onclick=openPay;}
+  if($('payInline')){$('payInline').hidden=(stage!=='pay'); $('payInline').onclick=openPay;}
   try{
     var cb=document.querySelector('#vVerdict .cardbtns'); if(cb)cb.style.display=(stage==='wheel'||stage==='pay')?'none':'';
     var cr=$('reactChips'); if(cr)cr.style.display=(stage==='wheel'||stage==='pay')?'none':'';
