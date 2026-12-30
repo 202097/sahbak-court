@@ -839,9 +839,21 @@ function goBack(){
 if($('btnGoneNew'))$('btnGoneNew').onclick=function(){location.href=base;};
 if($('btnGoneRetry'))$('btnGoneRetry').onclick=function(){if(LAST_CASE_ID)startCase(LAST_CASE_ID);else location.reload();};
 if($('btnCardPreview'))$('btnCardPreview').onclick=function(){ if(CASE) showVerdict(); };
+function ask(msg,onYes){
+  var b=$('askBox'); if(!b){ if(window.confirm(msg))onYes(); return; }
+  $('askTxt').textContent=msg;
+  b.hidden=false; b.style.display='flex';
+  var done=false;
+  function close(){ b.hidden=true; b.style.display='none'; }
+  $('askYes').onclick=function(){ if(done)return; done=true; close(); try{onYes();}catch(e){} };
+  $('askNo').onclick=function(){ done=true; close(); };
+}
 if($('btnCloseCase'))$('btnCloseCase').onclick=async function(){
   if(!CASE)return;
-  if(!confirm('تقفل الجلسة وتنزّل الحكم؟'))return;
+  ask('تقفل الجلسة وتنزّل الحكم؟', function(){ doCloseCase(); });
+};
+async function doCloseCase(){
+  if(!CASE)return;
   try{await Data.closeCase(CASE.id);}catch(e){}
   CASE.closes_at=new Date(nowMs()-1000).toISOString();
   showVerdict();
@@ -2366,5 +2378,12 @@ window.addEventListener('error',function(e){
 });
 })();
 </script>
+<div id="askBox" hidden style="position:fixed;inset:0;z-index:9998;background:rgba(8,8,9,.72);display:none;align-items:center;justify-content:center;padding:24px">
+  <div style="background:#16181b;border:1px solid #2c2f33;border-radius:16px;padding:20px 18px;max-width:320px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)">
+    <div id="askTxt" style="font-size:15.5px;line-height:1.8;color:#f2ede0;margin-bottom:16px">—</div>
+    <button class="btn b-accent" id="askYes" style="min-height:50px">أيوه</button>
+    <button class="btn b-line b-sm" id="askNo" style="margin-top:8px">لأ</button>
+  </div>
+</div>
 </body>
 </html>
