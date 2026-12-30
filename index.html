@@ -958,11 +958,11 @@ var Data=(function(){
 
 function mockData(){
   var T={cases:[],votes:[],rooms:[],room_members:[]};
-  var seed={id:'cDEMO001',ref_code:'K7M2QX',accused:'كريم',creator_name:'بودي',charge:'بيسحب على القعدات في آخر لحظة',
-    happened_at:'امبارح',place:'القعدة',witness:'هشام',status:'live',payment_verified:true,num:118,
+  var seed={id:'cDEMO001',ref_code:'K7M2QX',accused:'علان',creator_name:'فلان',charge:'بيسحب على القعدات في آخر لحظة',
+    happened_at:'امبارح',place:'القعدة',witness:'ترتان',status:'live',payment_verified:true,num:118,
     created_at:new Date(nowMs()-1800e3).toISOString(),closes_at:new Date(nowMs()+1200e3).toISOString()};
   T.cases.push(seed);
-  var nm=['هشام','سيف','مروان','زياد','عمر','طارق','يوسف','حسن','خالد','نادر','شادي','مينا'];
+  var nm=['ترتان','سيف','مروان','زياد','عمر','طارق','يوسف','حسن','خالد','نادر','شادي','مينا'];
   for(var i=0;i<9;i++)T.votes.push({case_id:seed.id,voter:'v'+i,voter_name:nm[i],vote:(i<5?'guilty':'innocent')});
   return {
     async getCase(id){return T.cases.filter(function(c){return c.id===id;})[0];},
@@ -1169,12 +1169,12 @@ function spinWheel(){
   });
 })();
 $('btnRandom').addEventListener('click',function(){
-  var nm=['كريم','هشام','سيف','مروان','زياد','عمر','طارق','يوسف','حسن','نادر'];
+  var nm=['علان','ترتان','سيف','مروان','زياد','عمر','طارق','يوسف','حسن','نادر'];
   var ch=CHARGES.slice();
   var w=['امبارح','الجمعة اللي فاتت','امبارح بالليل','الأسبوع اللي فات','النهاردة الصبح'];
   var pl=['القعدة','الجيم','الجروب','الشغل','القهوة','السكن'];
   var pick=function(a){return a[Math.floor(Math.random()*a.length)];};
-  if(!$('meInp').value)$('meInp').value='بودي';
+  if(!$('meInp').value)$('meInp').value='فلان';
   $('accusedInp').value=pick(nm);
   $('chargeInp').value=pick(ch);
   $('whenInp').value=pick(w);
@@ -2065,34 +2065,34 @@ $('adminSave').addEventListener('click',function(){startAdmin(($('adminToken').v
 
 /* ---------- demo / screenshots ---------- */
 function demoVotes(g,i,names){
-  var out=[],nm=names||['هشام','سيف','مروان','زياد','عمر','طارق','يوسف','حسن','خالد','نادر'];
+  var out=[],nm=names||['ترتان','سيف','مروان','زياد','عمر','طارق','يوسف','حسن','خالد','نادر'];
   for(var k=0;k<g;k++)out.push({case_id:'cDEMO001',voter:'v'+k,voter_name:nm[k%nm.length],vote:'guilty'});
   for(var m=0;m<i;m++)out.push({case_id:'cDEMO001',voter:'x'+m,voter_name:nm[(g+m)%nm.length],vote:'innocent'});
   return out;
 }
 function demoCase(closed){
-  return {id:'cDEMO001',ref_code:'K7M2QX',num:118,accused:'كريم',creator_name:'بودي',
-    charge:'بيسحب على القعدات في آخر لحظة',happened_at:'امبارح',place:'القعدة',witness:'هشام',
+  return {id:'cDEMO001',ref_code:'K7M2QX',num:118,accused:'علان',creator_name:'فلان',
+    charge:'بيسحب على القعدات في آخر لحظة',happened_at:'امبارح',place:'القعدة',witness:'ترتان',
     status:'live',payment_verified:true,defence:'أنا قلت هتأخر ومشيت، الدنيا كانت زحمة',
     created_at:new Date(nowMs()-3600e3*3).toISOString(),
     closes_at:new Date(nowMs()+(closed?-3600e3:1200e3)).toISOString()};
 }
 function runDemo(mode){
   var c=demoCase(false);
-  if(mode==='home'){go('vHome');$('homeCaseTxt').textContent='بودي ضد كريم';$('homeCase').hidden=false;return;}
+  if(mode==='home'){go('vHome');$('homeCaseTxt').textContent='فلان ضد علان';$('homeCase').hidden=false;return;}
   if(mode==='create'){
     go('vCreate');
-    $('meInp').value='بودي';$('accusedInp').value='كريم';
+    $('meInp').value='فلان';$('accusedInp').value='علان';
     $('chargeInp').value='بيسحب على القعدات في آخر لحظة';
-    $('whenInp').value='امبارح';$('whereInp').value='القعدة';$('witnessInp').value='هشام';
+    $('whenInp').value='امبارح';$('whereInp').value='القعدة';$('witnessInp').value='ترتان';
     return;
   }
   if(mode==='pay'){
-    PENDING={me:'بودي',name:'كريم',ch:'بيسحب على القعدات في آخر لحظة',when:'امبارح',where:'القعدة',witness:'هشام',wa:''};
+    PENDING={me:'فلان',name:'علان',ch:'بيسحب على القعدات في آخر لحظة',when:'امبارح',where:'القعدة',witness:'ترتان',wa:''};
     REF='K7M2QX';$('payRef').textContent=REF;$('payNumWrap').hidden=false;$('btnShowNum').hidden=true;
     go('vPay');return;
   }
-  if(mode==='code'){REF='K7M2QX';PENDING={me:'بودي',wa:''};showCode(c);return;}
+  if(mode==='code'){REF='K7M2QX';PENDING={me:'فلان',wa:''};showCode(c);return;}
   if(mode==='case'){
     CASE=c;VOTES=demoVotes(5,4);go('vCase');paintCase();$('voteName').value='سيف';
     $('voteHint').textContent='صوتك بيتحسب مع الشلة · النتيجة بتظهر على طول';
@@ -2107,7 +2107,7 @@ function runDemo(mode){
   if(mode==='tie'){CASE=demoCase(true);VOTES=demoVotes(4,4);showVerdict();return;}
   if(mode==='closed'){CASE=demoCase(true);VOTES=[];showVerdict();return;}
   if(mode==='room'){
-    ROOM={id:'rDEMO',code:'K7M2QX',no_draw:false,members:[{name:'بودي',device_token:DEV},{name:'هشام',device_token:'x1'},{name:'سيف',device_token:'x2'},{name:'مروان',device_token:'x3'},{name:'زياد',device_token:'x4'}]};
+    ROOM={id:'rDEMO',code:'K7M2QX',no_draw:false,members:[{name:'فلان',device_token:DEV},{name:'ترتان',device_token:'x1'},{name:'سيف',device_token:'x2'},{name:'مروان',device_token:'x3'},{name:'زياد',device_token:'x4'}]};
     Data.roomMembers=async function(){return ROOM.members;};
     go('vRoom');loadRoom();return;
   }
@@ -2126,11 +2126,11 @@ function runDemo(mode){
   if(mode==='overdue'){var c3=demoCase(true);c3.closes_at=new Date(nowMs()-4*864e5).toISOString();CASE=c3;VOTES=demoVotes(6,3);showVerdict();return;}
   if(mode==='record'){
     var mk=function(n,ex,days){return {accused:n,executed:ex,closes_at:new Date(nowMs()-days*864e5).toISOString()};};
-    Data.record=async function(){return [mk('كريم',false,5),mk('كريم',false,6),mk('كريم',true,7),mk('هشام',false,4),mk('هشام',false,8),mk('سيف',true,3),mk('مروان',false,9),mk('زياد',true,2)];};
+    Data.record=async function(){return [mk('علان',false,5),mk('علان',false,6),mk('علان',true,7),mk('ترتان',false,4),mk('ترتان',false,8),mk('سيف',true,3),mk('مروان',false,9),mk('زياد',true,2)];};
     loadRecord();return;
   }
   if(mode==='roomempty'){
-    ROOM={id:'rDEMO',code:'K7M2QX',no_draw:false,members:[{name:'بودي',device_token:DEV}]};
+    ROOM={id:'rDEMO',code:'K7M2QX',no_draw:false,members:[{name:'فلان',device_token:DEV}]};
     Data.roomMembers=async function(){return ROOM.members;};
     go('vRoom');loadRoom();return;
   }
@@ -2147,10 +2147,10 @@ function slideIn(t,t0,el){
   el.style.opacity=String(e);
 }
 function filmFrame(t){
-  var P={me:'بودي',name:'كريم',ch:'بيسحب على القعدات في آخر لحظة',when:'امبارح',where:'القعدة',witness:'هشام',wa:''};
+  var P={me:'فلان',name:'علان',ch:'بيسحب على القعدات في آخر لحظة',when:'امبارح',where:'القعدة',witness:'ترتان',wa:''};
   if(t<1.7){
     go('vHome');
-    $('homeCaseTxt').textContent='بودي ضد كريم';$('homeCase').hidden=false;
+    $('homeCaseTxt').textContent='فلان ضد علان';$('homeCase').hidden=false;
     slideIn(t,0,document.querySelector('#vHome .body'));
     return;
   }
