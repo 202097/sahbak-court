@@ -233,7 +233,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       </div>
     </div>
     <div class="dock">
-      <button class="btn b-accent" id="btnNewCase" style="min-height:58px;font-size:17px">ارفع قضية</button>
+      <button class="btn b-accent" id="btnNewCase" style="min-height:58px;font-size:17px">ارفع</button>
       <button class="btn b-line b-sm" id="btnRoom" style="min-height:38px;font-size:12px">قاعة الشلة · كود واحد للجروب</button>
     </div>
   </section>
@@ -243,7 +243,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
     <div class="body tight">
       <div class="eyebrow">قضية جديدة · ٣٠ ثانية</div>
       <h1 style="font-size:31px;margin-bottom:10px">مين هتحاكم؟</h1>
-      <button type="button" id="btnRandom" class="btn b-line b-sm" style="margin-bottom:14px">لفّ قضية عشوائية</button>
+      <button type="button" id="btnRandom" class="btn b-line b-sm" style="margin-bottom:14px">عشوائية</button>
       <form id="createForm" novalidate>
         <div class="two" style="gap:10px">
           <div class="fld" style="margin:0">
@@ -267,7 +267,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
             <option value="">المحكمة تختار</option>
           </select>
         </div>
-        <button type="button" class="btn b-line b-sm" id="moreBtn" style="margin:2px 0 12px;font-size:12.5px">خيارات أكتر ▾</button>
+        <button type="button" class="btn b-line b-sm" id="moreBtn" style="margin:2px 0 12px;font-size:12.5px">خيارات ▾</button>
         <div id="moreOpts" hidden>
         <div class="fld">
           <label class="lbl" for="whenInp">امتى حصلت <span style="color:#5f5c58">· اختياري</span></label>
@@ -296,7 +296,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
     </div>
     <div class="dock">
       <div class="hint">الدفع خطوة واحدة · القضية بتفتح على طول</div>
-      <button class="btn b-accent" id="submitBtn">ارفع القضية · ١ جنيه</button>
+      <button class="btn b-accent" id="submitBtn">ارفع</button>
     </div>
   </section>
 
@@ -317,11 +317,11 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <div style="position:absolute;left:12px;bottom:2px;border:2px dashed #c81e1e;color:#c81e1e;border-radius:7px;padding:3px 8px;font-family:var(--naskh);font-weight:700;font-size:11px;transform:rotate(-7deg);opacity:.7">محضر</div>
       </div>
       <div style="margin-top:16px">
-        <button class="btn b-ivory b-sm" id="btnShowNum">اعرض رقم التحويل</button>
+        <button class="btn b-ivory b-sm" id="btnShowNum">الرقم</button>
         <div id="payNumWrap" hidden style="margin-top:12px;text-align:center">
           <div id="payNum" style="display:inline-block;border:2.5px solid var(--accent);color:var(--accent);border-radius:12px;padding:14px 24px;transform:rotate(-4deg);font-weight:800;font-size:23px;letter-spacing:.1em;direction:ltr;pointer-events:none;user-select:none;-webkit-text-fill-color:var(--accent)">0109 984 3922</div>
           <div style="margin-top:10px;font-size:12px;color:var(--muted)">فودافون كاش أو إنستاباي على نفس الرقم</div>
-          <button class="btn b-accent" id="btnCopyNum" style="margin-top:12px;min-height:52px;font-size:15px">انسخ الرقم</button>
+          <button class="btn b-accent" id="btnCopyNum" style="margin-top:12px;min-height:52px;font-size:15px">انسخ</button>
           
         </div>
       </div>
@@ -335,8 +335,8 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
     </div>
     <div class="dock">
       <div class="hint">حوّلت؟ ابعت صورة التحويل — والمحضر بيتختم على طول</div>
-      <button class="btn b-wa" id="btnSendReceipt">ابعت صورة التحويل</button>
-      <button class="btn b-accent" id="payDone">بعتها — افتح الكارت</button>
+      <button class="btn b-wa" id="btnSendReceipt">التحويل</button>
+      <button class="btn b-accent" id="payDone">الكارت</button>
       <button class="btn b-line b-sm" id="payBack">ارجع</button>
     </div>
   </section>
@@ -345,7 +345,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
   <section class="view" id="vCode">
     <div class="body tight">
       <div class="eyebrow">اتفتحت · القضية شغالة</div>
-      <h1 id="codeTitle" style="font-size:30px;margin-bottom:6px">ابعت اللينك<br>للجروب</h1>
+      <h1 id="codeTitle" style="font-size:30px;margin-bottom:6px">اللينك<br>للجروب</h1>
       <p class="lede" id="codeLead">القضية بتقفل أول ما ٥ يصوّتوا — أو بعد ٣٠ دقيقة. الحكم بينزل لوحده.</p>
       <div style="margin-top:16px">
         <div class="lbl" id="codeLbl">كود القضية</div>
@@ -358,10 +358,10 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       </div>
     </div>
     <div class="dock">
-      <button class="btn b-wa" id="btnWa">ابعت على واتساب</button>
+      <button class="btn b-wa" id="btnWa">واتساب</button>
       <div class="two">
-        <button class="btn b-line b-sm" id="btnCopyCode">انسخ الكود</button>
-        <button class="btn b-line b-sm" id="btnOpenCase">افتح القضية</button>
+        <button class="btn b-line b-sm" id="btnCopyCode">انسخ</button>
+        <button class="btn b-line b-sm" id="btnOpenCase">افتح</button>
       </div>
     </div>
   </section>
@@ -374,7 +374,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <div style="font-size:46px;line-height:1;opacity:.9">⚖️</div>
         <h2 id="goneTitle" style="font-size:25px;margin:14px 0 8px">القضية دي مش موجودة</h2>
         <p id="goneMsg" class="small" style="max-width:310px;margin:0 auto 22px;font-size:14px;line-height:1.8">يمكن اللينك ناقص أو القضية اتشالت. اطلب اللينك تاني من صاحب القضية، أو ابدأ واحدة جديدة.</p>
-        <button class="btn b-accent" id="btnGoneNew" style="max-width:280px;margin:0 auto">اعمل قضية جديدة</button>
+        <button class="btn b-accent" id="btnGoneNew" style="max-width:280px;margin:0 auto">قضية</button>
       </div>
       <div id="caseBody">
       <h2 id="caseVs" style="font-size:30px;margin-bottom:2px">— <span class="ac" style="font-size:20px">ضد</span> —</h2>
@@ -408,7 +408,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <button class="btn b-accent" id="btnGuilty">مذنب</button>
         <button class="btn b-line" id="btnInnocent">بريء</button>
       </div>
-      <button class="btn b-line" id="btnCloseCase" hidden style="font-size:12.5px">اقفل الجلسة ونزّل الحكم</button>
+      <button class="btn b-line" id="btnCloseCase" hidden style="font-size:12.5px">اقفل</button>
     </div>
   </section>
 
@@ -439,8 +439,8 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <div class="cline" id="cLine">—</div>
       </div>
       <div class="cardbtns">
-        <button class="cbtndark" id="btnCardNew">قضية جديدة</button>
-        <button class="cbtngold" id="btnRestamp">إعادة نزول الختم</button>
+        <button class="cbtndark" id="btnCardNew">جديدة</button>
+        <button class="cbtngold" id="btnRestamp">الختم</button>
       </div>
       <div class="chipslbl">تفاعل المصوّتين · اضغط لتجربة الإحساس</div>
       <div class="chipsrow" id="reactChips"></div>
@@ -452,15 +452,15 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       </div>
     </div>
     <div class="dock">
-      <label class="btn b-line b-sm" id="btnReceipt" style="cursor:pointer">ارفع صورة الإيصال (اختياري)<input type="file" accept="image/*" id="receiptFile" hidden></label>
+      <label class="btn b-line b-sm" id="btnReceipt" style="cursor:pointer">إيصال<input type="file" accept="image/*" id="receiptFile" hidden></label>
       <button class="btn b-accent" id="btnExecuted">نفّذت ✓</button>
-      <button class="btn b-accent" id="btnPayCard">افتح الكارت المختوم · ١ جنيه</button>
+      <button class="btn b-accent" id="btnPayCard">الكارت</button>
       <div id="cardShareWrap" hidden>
-        <button class="btn b-wa" id="btnShareCard">شير الكارت</button>
-        <button class="btn b-line b-sm" id="btnDownload">حمّل الكارت PNG</button>
+        <button class="btn b-wa" id="btnShareCard">شارك</button>
+        <button class="btn b-line b-sm" id="btnDownload">حمّل</button>
       </div>
       <div class="two">
-        <button class="btn b-line b-sm" id="btnNewCase2">قضية على حد</button>
+        <button class="btn b-line b-sm" id="btnNewCase2">جديدة</button>
         <button class="btn b-line b-sm" id="btnHome2">الرئيسية</button>
       </div>
     </div>
@@ -508,11 +508,11 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       </div>
     </div>
     <div class="dock" id="roomDock">
-      <button class="btn b-accent" id="roomPayBtn">العدالة بجنيه</button>
-      <button class="btn b-accent" id="roomJoinBtn" hidden>ادخل القاعة</button>
+      <button class="btn b-accent" id="roomPayBtn">افتح</button>
+      <button class="btn b-accent" id="roomJoinBtn" hidden>ادخل</button>
       <div class="two" id="roomActions" hidden>
-        <button class="btn b-accent b-sm" id="btnRoomCase">افتح القضية</button>
-        <button class="btn b-wa b-sm" id="btnRoomShare">ابعت اللينك</button>
+        <button class="btn b-accent b-sm" id="btnRoomCase">افتح</button>
+        <button class="btn b-wa b-sm" id="btnRoomShare">اللينك</button>
       </div>
     </div>
   </section>
@@ -538,7 +538,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       </div>
     </div>
     <div class="dock">
-      <button class="btn b-accent" id="defAction">افتح القضية</button>
+      <button class="btn b-accent" id="defAction">افتح</button>
     </div>
   </section>
 
@@ -573,7 +573,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <p class="small ac" id="repMsg" style="min-height:18px"></p>
     </div>
     <div class="dock">
-      <button class="btn b-accent" id="repSend">ابعت الإبلاغ</button>
+      <button class="btn b-accent" id="repSend">إبلاغ</button>
     </div>
   </section>
 
@@ -626,7 +626,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
 <div id="vSplash">
   <div class="seal">عدل<br>مؤقت</div>
   <div class="sname">محكمة الشلة</div>
-  <div class="ssub">العدالة بجنيه</div>
+  <div class="ssub">افتح</div>
 </div>
 
 <script>
@@ -1108,7 +1108,7 @@ function paintPay(){
   $('payWhat').textContent=isRoom?('قاعة · '+ar(amt)+' أشخاص'):'قضية فردية';
   $('payNote').textContent=isRoom?'قاعة الشلة: تدفع مرة واحدة، ويطلع كود واحد يدخل بيه الكل ببلاش.':'رسوم فتح القضية. اللي بيحكم مش بيدفع حاجة.';
   $('payRef').textContent=REF||'—';
-  $('payDone').textContent=isRoom?'حوّلت — افتح القاعة':'بعتها — افتح الكارت';
+  $('payDone').textContent=isRoom?'القاعة':'الكارت';
   if($('btnSendReceipt')){
     $('btnSendReceipt').onclick=function(){
       var no=(CASE&&caseNo(CASE))||(PENDING&&PENDING.caseId)||'—';
@@ -1127,10 +1127,10 @@ $('payDone').addEventListener('click',async function(){
       await Data.createRoom(REF,PENDING.size,PENDING.me);
       notify('قاعة جديدة',REF+' · '+PENDING.size+' أشخاص');
       sstore('sb_ref','');
-      b.disabled=false; b.textContent='حوّلت — افتح القاعة';
+      b.disabled=false; b.textContent='القاعة';
       showCode({mode:'room',ref:REF,size:PENDING.size});
     }catch(e){
-      b.disabled=false; b.textContent='حوّلت — افتح القاعة';
+      b.disabled=false; b.textContent='القاعة';
       $('payMsg').textContent='مش عارفين نفتح القاعة دلوقتي. جرّب تاني.';
     }
     return;
@@ -1177,7 +1177,7 @@ $('payDone').addEventListener('click',async function(){
     var created=(MOCK&&window.__MOCKCASE)?window.__MOCKCASE:((saved&&saved.id)?saved:payload);
     showCode(created);
   }catch(e){
-    b.disabled=false; b.textContent='حوّلت — افتح القضية';
+    b.disabled=false; b.textContent='الكارت';
     $('payMsg').textContent='مش عارفين نفتح القضية دلوقتي. جرّب تاني.';
   }
 });
