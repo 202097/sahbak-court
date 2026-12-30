@@ -82,6 +82,9 @@ h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;colo
 .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .prow:first-child{border-top:0}
 .prow b{color:var(--ivory);font-weight:600;font-size:13.5px;text-align:left}
+#caseTimer{color:#ff3b30;font-weight:700;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";display:inline-block;transform-origin:100% 50%;animation:clockPulse var(--pulse,1.7s) ease-in-out infinite;text-shadow:0 0 10px rgba(255,59,48,.28)}
+#caseTimer.urgent{color:#ff2d1f;text-shadow:0 0 16px rgba(255,45,31,.55),0 0 32px rgba(255,45,31,.25)}
+@keyframes clockPulse{0%,100%{transform:scale(1);opacity:.88}50%{transform:scale(1.07);opacity:1}}
 /* charge */
 .charge{overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line);border-right:3px solid var(--accent);border-radius:var(--r);padding:18px;font-family:var(--naskh);font-size:20px;line-height:1.7;color:var(--ivory);margin:16px 0}
 .charge .q{color:var(--accent);font-size:24px;line-height:0}
@@ -1434,7 +1437,7 @@ function startTimer(){
     if(!CASE)return;
     var start=CASE.created_at?new Date(CASE.created_at).getTime():0;
     var end=start?(start+1800e3):(CASE.closes_at?new Date(CASE.closes_at).getTime():0);
-    if(!end){$('caseTimer').textContent='مفتوحة';return;}
+    if(!end){$('caseTimer').textContent='مفتوحة';$('caseTimer').classList.remove('urgent');return;}
     var left=Math.min(end-nowMs(),1800e3);
     if(left<=0){
       $('caseTimer').textContent='اتقفلت';
@@ -1446,7 +1449,12 @@ function startTimer(){
     var total=Math.max(0,Math.floor(left/1000));
     var m=Math.floor(total/60), sec=total%60;
     var mm=(m<10?'0':'')+m, ss=(sec<10?'0':'')+sec;
-    $('caseTimer').textContent='\u2066'+ar(mm)+':'+ar(ss)+'\u2069 — أو أول ما ٥ يصوّتوا';
+    var el=$('caseTimer');
+    el.textContent='\u2066'+mm+':'+ss+'\u2069 — أو أول ما ٥ يصوّتوا';
+    var urg=left<=300e3;
+    el.classList.toggle('urgent',urg);
+    var dur=urg?(0.45+0.55*Math.max(0,left/300e3)):(1.2+0.6*Math.min(1,left/1800e3));
+    el.style.setProperty('--pulse',dur.toFixed(2)+'s');
     tickSound();
     if(++ticks%8===0)refreshVotes();
   }
