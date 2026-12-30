@@ -176,7 +176,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
 .foot a{color:#b3ad9f;text-decoration:none;border-bottom:1px dotted #4a4a4a}
 .loading{padding:70px 0;text-align:center;font-size:13px;color:var(--muted)}
 .err{border:1px solid var(--accent);border-radius:12px;color:#f0b7b0;padding:14px;font-size:13px;line-height:1.8;margin-top:14px;background:rgba(192,57,43,.08)}
-.toast{position:fixed;bottom:96px;right:50%;transform:translateX(50%) translateY(10px);background:#26282b;color:var(--ivory);font-size:13px;padding:11px 16px;border-radius:11px;opacity:0;transition:opacity .25s,transform .25s;z-index:80;pointer-events:none;border:1px solid #383b3f}
+.toast{position:fixed;bottom:190px;right:50%;transform:translateX(50%) translateY(10px);background:#26282b;color:var(--ivory);font-size:13px;padding:11px 16px;border-radius:11px;opacity:0;transition:opacity .25s,transform .25s;z-index:80;pointer-events:none;border:1px solid #383b3f}
 .toast.on{opacity:1;transform:translateX(50%) translateY(0)}
 .spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:inline-block;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -220,7 +220,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <div class="panel" style="margin-top:20px">
         <div class="prow"><span>الرسم</span><b>١ جنيه · على اللي بيعمل القضية بس</b></div>
         <div class="prow"><span>اللي بيحكم</span><b>ببلاش · من غير حساب</b></div>
-        <div class="prow"><span>الحكم</span><b>بيطلع في ٢٤ ساعة</b></div>
+        <div class="prow"><span>الحكم</span><b>أول ما ٥ يصوّتوا · أو ٣٠ دقيقة</b></div>
       </div>
       <div id="mineCase" hidden style="margin-top:16px">
         <div class="eyebrow" style="margin-bottom:8px">عندك قضية مفتوحة</div>
@@ -317,7 +317,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <p id="payNote" style="font-size:12.5px;line-height:1.8;color:#5d5749;margin:0">المحضر مش بيشتغل ببلاش.</p>
         <div style="margin-top:12px;border-top:1px dashed #b9ad93;padding:10px 0 14px;font-size:12px;color:#5d5749">
           <div style="display:flex;justify-content:space-between;padding:3px 0"><span>التصريح</span><b id="payRef2" style="color:#141312">—</b></div>
-          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>المدة</span><b style="color:#141312">٢٤ ساعة</b></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>التصريح</span><b style="color:#141312">٢٤ ساعة من الدفع</b></div>
           <div style="display:flex;justify-content:space-between;padding:3px 0"><span>الوسيلة</span><b style="color:#141312">فودافون كاش / إنستاباي</b></div>
         </div>
         <div style="position:absolute;left:12px;bottom:2px;border:2px dashed #c81e1e;color:#c81e1e;border-radius:7px;padding:3px 8px;font-family:var(--naskh);font-weight:700;font-size:11px;transform:rotate(-7deg);opacity:.7">محضر</div>
@@ -354,7 +354,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
     <div class="body tight">
       <div class="eyebrow">اتفتحت · القضية شغالة</div>
       <h1 id="codeTitle" style="font-size:30px;margin-bottom:6px">ابعت اللينك<br>للجروب</h1>
-      <p class="lede" id="codeLead">القضية بتقفل بعد ٢٤ ساعة. الحكم بيطلع لوحده — من غير ما تعمل حاجة.</p>
+      <p class="lede" id="codeLead">القضية بتقفل أول ما ٥ يصوّتوا — أو بعد ٣٠ دقيقة. الحكم بينزل لوحده.</p>
       <div style="margin-top:16px">
         <div class="lbl" id="codeLbl">كود القضية</div>
         <div class="code" id="codeBox">—</div>
@@ -643,7 +643,7 @@ var AR='٠١٢٣٤٥٦٧٨٩';
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d];});}
 function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))%99991;}return h;}
 function esc(s){return String(s||'').replace(/[<>]/g,' ').replace(/&/g,'&amp;');}
-function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on');},2000);}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on');},4000);}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 function sstore(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v);}catch(e){return null;}}
 function nowMs(){return Date.now();}
@@ -897,7 +897,7 @@ function mockData(){
     async getCase(id){return T.cases.filter(function(c){return c.id===id;})[0];},
     async getCaseByRef(ref){return T.cases.filter(function(c){return c.ref_code===ref;})[0];},
     async latestLive(){return T.cases[0];},
-    async createCase(p){var c=Object.assign({},p,{status:'live',payment_verified:true,num:100+Math.floor(Math.random()*900),created_at:new Date().toISOString(),closes_at:new Date(nowMs()+3600e3*24).toISOString()});T.cases.push(c);window.__MOCKCASE=c;return true;},
+    async createCase(p){var c=Object.assign({},p,{status:'live',payment_verified:true,num:100+Math.floor(Math.random()*900),created_at:new Date().toISOString(),closes_at:new Date(nowMs()+3600e3*0.5).toISOString()});T.cases.push(c);window.__MOCKCASE=c;return true;},
     async votes(cid){return T.votes.filter(function(v){return v.case_id===cid;});},
     async vote(cid,v,val,name){var ex=T.votes.filter(function(x){return x.case_id===cid&&x.voter===v;})[0];if(ex){ex.vote=val;ex.voter_name=name||ex.voter_name;}else T.votes.push({case_id:cid,voter:v,voter_name:name,vote:val});},
     async setDefence(cid,txt){var c=T.cases.filter(function(x){return x.id===cid;})[0];if(c)c.defence=txt;},
@@ -1171,7 +1171,7 @@ function showCode(o){
   $('codeBox').textContent=code||'—';
   $('waBox').textContent=txt;
   $('codeTitle').innerHTML=isRoom?'كود القاعة<br>واحد للكل':'ابعت اللينك<br>للجروب';
-  $('codeLead').textContent=isRoom?'القاعة فتحت. الكود ده يدخل بيه الكل ببلاش — ابعته في الجروب.':'القضية بتقفل بعد ٢٤ ساعة. الحكم بيطلع لوحده — من غير ما تعمل حاجة.';
+  $('codeLead').textContent=isRoom?'القاعة فتحت. الكود ده يدخل بيه الكل ببلاش — ابعته في الجروب.':'القضية بتقفل أول ما ٥ يصوّتوا — أو بعد ٣٠ دقيقة. الحكم بينزل لوحده.';
   $('codeLbl').textContent=isRoom?'كود القاعة':'كود القضية';
   $('linkTxt').textContent=isRoom?(base+'?room='+code):(base+'?c='+o.id);
   $('linkWrap').hidden=false;
@@ -1228,9 +1228,9 @@ var WHY={
     '{g} ضد {i}. الشلة انقسمت نصين، فالحكم راح للإدانة.'
   ],
   closed:[
-    '٢٤ ساعة عدّت ومحدش دخل يحكم. الملف اتقفل ومفيش أدلة كفاية.',
+    'الوقت خلص ومحدش دخل يحكم. الملف اتقفل ومفيش أدلة كفاية.',
     'محدش صوّت على القضية. الملف اتقفل من غير حكم — مفيش أدلة كفاية.',
-    'القضية قعدت ٢٤ ساعة من غير صوت واحد. اتقفلت، ومفيش أدلة كفاية.'
+    'القضية قعدت من غير صوت واحد. اتقفلت، ومفيش أدلة كفاية.'
   ]
 };
 function whyText(c,k){
