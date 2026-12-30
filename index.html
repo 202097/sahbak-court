@@ -309,10 +309,20 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
   <!-- ============ S3 pay ============ -->
   <section class="view" id="vPay">
     <div class="body tight">
-      <div class="eyebrow">إيصال سداد · خطوة واحدة</div>
-      <h1 id="payAmount" style="font-size:34px;margin-bottom:4px">١ جنيه</h1>
-      <p class="lede" id="payNote">رسوم فتح القضية. اللي بيحكم مش بيدفع حاجة.</p>
-      <div class="panel" style="margin-top:16px">
+      <div class="eyebrow">شباك المحضر · الدور ده</div>
+      <div style="background:#efe6d6;color:#141312;border-radius:14px;padding:18px 16px;margin:10px 0 14px;box-shadow:0 8px 26px rgba(0,0,0,.35);position:relative">
+        <div style="height:10px;background:repeating-linear-gradient(45deg,#141312 0 10px,#d4a024 10px 20px);border-radius:3px;margin:-6px -4px 14px"></div>
+        <div style="font-family:var(--kufi);font-size:10.5px;letter-spacing:.16em;color:#6b6456">محكمة الصحاب · قسم المحاضر</div>
+        <h1 id="payAmount" style="font-size:32px;margin:6px 0 2px;color:#141312">رسوم رفع القضية: ١ جنيه</h1>
+        <p id="payNote" style="font-size:12.5px;line-height:1.8;color:#5d5749;margin:0">المحضر مش بيشتغل ببلاش.</p>
+        <div style="margin-top:12px;border-top:1px dashed #b9ad93;padding:10px 0 14px;font-size:12px;color:#5d5749">
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>التصريح</span><b id="payRef2" style="color:#141312">—</b></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>المدة</span><b style="color:#141312">٢٤ ساعة</b></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>الوسيلة</span><b style="color:#141312">فودافون كاش / إنستاباي</b></div>
+        </div>
+        <div style="position:absolute;left:12px;bottom:2px;border:2px dashed #c81e1e;color:#c81e1e;border-radius:7px;padding:3px 8px;font-family:var(--naskh);font-weight:700;font-size:11px;transform:rotate(-7deg);opacity:.7">محضر</div>
+      </div>
+      <div class="panel" style="margin-top:6px">
         <div class="prow"><span>كود القضية</span><b id="payRef" style="letter-spacing:.16em;direction:ltr">—</b></div>
         <div class="prow"><span id="payWhat">قضية فردية</span><b id="payAmount2">١ جنيه</b></div>
         <div class="prow"><span>الوسيلة</span><b>إنستاباي / فودافون كاش</b></div>
@@ -333,8 +343,8 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <p class="small" id="payMsg" style="min-height:18px"></p>
     </div>
     <div class="dock">
-      <div class="hint">حوّلت؟ القضية بتفتح فورًا — مش مستنية تأكيد</div>
-      <button class="btn b-accent" id="payDone">حوّلت — افتح القضية</button>
+      <div class="hint">حوّلت؟ المحضر بيتختم على طول</div>
+      <button class="btn b-accent" id="payDone">حوّلت — اختم المحضر</button>
       <button class="btn b-line b-sm" id="payBack">ارجع</button>
     </div>
   </section>
@@ -820,6 +830,12 @@ var Data=(function(){
         } else throw e;
       }
     },
+    setPermit:async function(id){
+      try{
+        var r=await fetch(SB+'/rest/v1/cases?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({permit_until:new Date(nowMs()+864e5).toISOString()})});
+        return r.ok;
+      }catch(e){return false;}
+    },
     closeCase:async function(id){
       var r=await fetch(SB+'/rest/v1/cases?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({closes_at:new Date().toISOString()})});
       if(!r.ok)throw new Error('close');
@@ -1080,12 +1096,13 @@ $('payBack').addEventListener('click',function(){go('vCreate');});
 function paintPay(){
   var amt=(PENDING&&PENDING.kind==='room')?(PENDING.size||4):1;
   var isRoom=PENDING&&PENDING.kind==='room';
-  $('payAmount').textContent=ar(amt)+' جنيه';
+  $('payAmount').textContent='رسوم رفع القضية: '+ar(amt)+' جنيه';
   $('payAmount2').textContent=ar(amt)+' جنيه';
+  if($('payRef2'))$('payRef2').textContent=REF||'—';
   $('payWhat').textContent=isRoom?('قاعة · '+ar(amt)+' أشخاص'):'قضية فردية';
   $('payNote').textContent=isRoom?'قاعة الشلة: تدفع مرة واحدة، ويطلع كود واحد يدخل بيه الكل ببلاش.':'رسوم فتح القضية. اللي بيحكم مش بيدفع حاجة.';
   $('payRef').textContent=REF||'—';
-  $('payDone').textContent=isRoom?'حوّلت — افتح القاعة':'حوّلت — افتح القضية';
+  $('payDone').textContent=isRoom?'حوّلت — افتح القاعة':'حوّلت — اختم المحضر';
 }
 $('payDone').addEventListener('click',async function(){
   if(!PENDING)return;
@@ -1103,6 +1120,15 @@ $('payDone').addEventListener('click',async function(){
       $('payMsg').textContent='مش عارفين نفتح القاعة دلوقتي. جرّب تاني.';
     }
     return;
+  }
+  if(PENDING&&PENDING.kind==='permit'){
+    try{localStorage.setItem('sb_permit',String(nowMs()+864e5));}catch(e){}
+    var cid=PENDING.caseId;
+    if(cid){try{await Data.setPermit(cid);}catch(e){}}
+    b.disabled=false; b.textContent='حوّلت — اختم المحضر';
+    toast('المحضر اتختم ✓ التصريح ساري ٢٤ ساعة');
+    if(cid){try{CASE=await Data.getCase(cid);CASE.payment_verified=true;}catch(e){}}
+    showVerdict(); return;
   }
   var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   var payload={
@@ -1526,11 +1552,12 @@ function buildReacts(){
 function showVerdict(){
   stopMurmur(); gong();
   try{
-    var paid=!!(CASE&&CASE.payment_verified);
+    var permit=0; try{permit=parseInt(localStorage.getItem('sb_permit')||'0',10)||0;}catch(e){}
+    var paid=!!(CASE&&(CASE.payment_verified||permit>nowMs()));
     if($('btnPayCard'))$('btnPayCard').hidden=paid;
     if($('cardShareWrap'))$('cardShareWrap').hidden=!paid;
     if($('btnPayCard'))$('btnPayCard').onclick=function(){
-      PENDING={kind:'card',caseId:CASE.id,me:store('sb_me')||'حد'};
+      PENDING={kind:'permit',caseId:CASE.id,me:store('sb_me')||'حد'};
       paintPay(); go('vPay');
     };
   }catch(e){}
