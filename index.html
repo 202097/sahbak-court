@@ -1440,6 +1440,10 @@ async function loadGroup(code){
     d.onclick=function(){location.href=base+'?c='+encodeURIComponent(c.id);};
     L.appendChild(d);
   });
+  try{
+    var vb=document.querySelector('#vGroup .body'), dk=document.querySelector('#vGroup .dock');
+    if(vb&&dk) vb.style.paddingBottom=(dk.offsetHeight+18)+'px';
+  }catch(e){}
 }
 if($('grpNew'))$('grpNew').onclick=function(){go('vCreate');};
 if($('grpHome'))$('grpHome').onclick=function(){go('vHome');loadHome();};
