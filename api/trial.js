@@ -1,4 +1,4 @@
-const MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite'];
+const MODELS = ['gemini-2.5-flash', 'gemini-3.1-flash-lite'];
 
 module.exports.config = { maxDuration: 60 };
 
@@ -37,14 +37,14 @@ module.exports = async (req, res) => {
   for (const m of MODELS) {
     try {
       const ctl = new AbortController();
-      const tm = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, 22000);
+      const tm = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, 12000);
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + key, {
         method: 'POST',
         signal: ctl.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 1, maxOutputTokens: 200 }
+          generationConfig: { temperature: 1, maxOutputTokens: 200, thinkingConfig: { thinkingBudget: 0 } }
         })
       });
       clearTimeout(tm);
