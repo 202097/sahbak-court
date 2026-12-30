@@ -1871,8 +1871,8 @@ function showVerdict(){
   }catch(e){}
   try{
     var guiltNow=(v.kind==='guilty'||v.kind==='tie');
-    if($('btnReceipt'))$('btnReceipt').style.display=(guiltNow&&stage!=='pending')?'':'none';
-    if($('btnExecuted'))$('btnExecuted').style.display=(guiltNow&&stage!=='pending')?'':'none';
+    if($('btnReceipt'))$('btnReceipt').style.display=(guiltNow&&stage==='card')?'':'none';
+    if($('btnExecuted'))$('btnExecuted').style.display=(guiltNow&&stage==='card')?'':'none';
     var vb=document.querySelector('#vVerdict .body'), dk=document.querySelector('#vVerdict .dock');
     if(vb&&dk){ vb.style.paddingBottom=(dk.offsetHeight+18)+'px'; }
   }catch(e){}
