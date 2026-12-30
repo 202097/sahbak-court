@@ -43,7 +43,7 @@ body{font-family:var(--sans);color:var(--text);display:flex;justify-content:cent
 /* views */
 .view{display:none;flex:1 1 auto;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
 .view.on{display:flex}
-.body{flex:1 1 auto;padding:clamp(14px,4vw,20px) clamp(14px,4.4vw,18px) calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.body{flex:1 1 auto;padding:clamp(14px,4vw,20px) clamp(14px,4.4vw,18px) calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .body.tight{padding-top:clamp(10px,3vw,14px)}
 .dock{flex:0 0 auto;position:relative;background:#17181a;border-top:1px solid var(--line);padding:clamp(8px,2.6vw,12px) clamp(10px,3.4vw,14px) calc(clamp(8px,2.6vw,12px) + env(safe-area-inset-bottom));display:grid;gap:clamp(7px,2.2vw,10px);z-index:30;backdrop-filter:blur(10px)}
 #vVerdict .dock{padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:7px}
@@ -197,7 +197,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
   .cardbtns{max-width:500px;margin-left:auto;margin-right:auto}
   .chipsrow,.chipslbl,.counts,.exec{max-width:500px;margin-left:auto;margin-right:auto}
 }
-.foot{padding:14px 18px calc(18px + env(safe-area-inset-bottom));font-size:11px;color:#8a857c;text-align:center;line-height:1.8}
+.foot{flex:0 0 auto;padding:14px 18px calc(18px + env(safe-area-inset-bottom));font-size:11px;color:#8a857c;text-align:center;line-height:1.8}
 .foot a{color:#b3ad9f;text-decoration:none;border-bottom:1px dotted #4a4a4a}
 .loading{padding:70px 0;text-align:center;font-size:13px;color:var(--muted)}
 .err{border:1px solid var(--accent);border-radius:12px;color:#f0b7b0;padding:14px;font-size:13px;line-height:1.8;margin-top:14px;background:rgba(192,57,43,.08)}
