@@ -29,7 +29,7 @@
 [hidden]{display:none!important}
 html,body{background:#000;height:100%}
 body{font-family:var(--sans);color:var(--text);display:flex;justify-content:center;background:#07080a}
-.app{width:100%;max-width:var(--appw,430px);min-height:100vh;background:radial-gradient(120% 45% at 50% -8%, rgba(212,160,36,.16) 0%, rgba(13,14,18,0) 62%), var(--bg);display:flex;flex-direction:column;position:relative;overflow-x:hidden;min-height:100vh;min-height:100dvh}
+.app{width:100%;max-width:var(--appw,430px);min-height:100vh;background:radial-gradient(120% 45% at 50% -8%, rgba(212,160,36,.16) 0%, rgba(13,14,18,0) 62%), var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden;height:100vh;height:100dvh}
 /* topbar */
 .top{height:54px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(14,14,15,.92);position:sticky;top:0;z-index:40;backdrop-filter:blur(8px)}
 .mark{font-family:var(--kufi);font-size:13px;font-weight:700;color:var(--ivory);letter-spacing:.02em}
@@ -41,11 +41,11 @@ body{font-family:var(--sans);color:var(--text);display:flex;justify-content:cent
 .navbtn svg{width:15px;height:15px}
 .iconbtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* views */
-.view{display:none;flex:1 1 auto;flex-direction:column;min-height:0;min-width:0}
+.view{display:none;flex:1 1 auto;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
 .view.on{display:flex}
-.body{flex:1 1 auto;padding:clamp(14px,4vw,20px) clamp(14px,4.4vw,18px) calc(var(--dockpad,150px) + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-width:0}
+.body{flex:1 1 auto;padding:clamp(14px,4vw,20px) clamp(14px,4.4vw,18px) calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .body.tight{padding-top:clamp(10px,3vw,14px)}
-.dock{flex:0 0 auto;position:sticky;bottom:0;background:#17181a;border-top:1px solid var(--line);padding:clamp(8px,2.6vw,12px) clamp(10px,3.4vw,14px) calc(clamp(8px,2.6vw,12px) + env(safe-area-inset-bottom));display:grid;gap:clamp(7px,2.2vw,10px);z-index:30;backdrop-filter:blur(10px)}
+.dock{flex:0 0 auto;position:relative;background:#17181a;border-top:1px solid var(--line);padding:clamp(8px,2.6vw,12px) clamp(10px,3.4vw,14px) calc(clamp(8px,2.6vw,12px) + env(safe-area-inset-bottom));display:grid;gap:clamp(7px,2.2vw,10px);z-index:30;backdrop-filter:blur(10px)}
 #vVerdict .dock{padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:7px}
 #vVerdict .dock .btn{min-height:clamp(40px,11vw,44px);font-size:clamp(13.5px,3.8vw,15px)}
 #vVerdict .body{padding-top:10px}
@@ -55,9 +55,9 @@ body{font-family:var(--sans);color:var(--text);display:flex;justify-content:cent
 .eyebrow{font-family:var(--kufi);font-size:9.5px;letter-spacing:.2em;color:var(--gold);margin-bottom:10px}
 .eyebrow.iv{color:var(--ivory);opacity:.85}
 .gold{color:var(--gold)}
-h1{font-family:var(--naskh);font-size:38px;line-height:1.2;font-weight:700;color:var(--ivory);margin-bottom:10px}
+h1{font-family:var(--naskh);font-size:clamp(27px,7.6vw,38px);line-height:1.22;font-weight:700;color:var(--ivory);margin-bottom:10px}
 h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;color:var(--ivory)}
-.lede{font-size:14.5px;line-height:1.85;color:var(--muted)}
+.lede{font-size:clamp(13.5px,3.9vw,14.5px);line-height:1.8;color:var(--muted)}
 .small{font-size:12px;line-height:1.75;color:var(--muted)}
 .center{text-align:center}
 .iv{color:var(--ivory)}
@@ -189,6 +189,14 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
 .wa{overflow-wrap:anywhere;background:#0f1a12;border:1px solid #23402c;border-radius:var(--r);padding:14px;font-size:13px;line-height:1.85;color:#d8e8dc}
 .wa b{color:#fff}
 /* misc */
+@media (min-width:760px){
+  .app{max-width:560px;box-shadow:0 0 0 1px var(--line),0 0 60px rgba(0,0,0,.6)}
+  .vcard{max-width:500px;margin-left:auto;margin-right:auto;width:100%}
+  .dock>*{max-width:520px;margin-left:auto;margin-right:auto;width:100%}
+  .dock{gap:8px}
+  .cardbtns{max-width:500px;margin-left:auto;margin-right:auto}
+  .chipsrow,.chipslbl,.counts,.exec{max-width:500px;margin-left:auto;margin-right:auto}
+}
 .foot{padding:14px 18px calc(18px + env(safe-area-inset-bottom));font-size:11px;color:#8a857c;text-align:center;line-height:1.8}
 .foot a{color:#b3ad9f;text-decoration:none;border-bottom:1px dotted #4a4a4a}
 .loading{padding:70px 0;text-align:center;font-size:13px;color:var(--muted)}
@@ -1124,11 +1132,11 @@ function go(id,noPush){
   padView();
 }
 function padView(){
+  /* dock is in flow now: the body scrolls above it, nothing to pad */
   try{
     var v=document.querySelector('.view.on'); if(!v)return;
-    var dk=v.querySelector('.dock');
-    var h=dk?dk.offsetHeight:0;
-    v.style.setProperty('--dockpad',(h+20)+'px');
+    v.style.removeProperty('--dockpad');
+    var b=v.querySelector('.body'); if(b)b.style.paddingBottom='';
   }catch(e){}
 }
 window.addEventListener('resize',padView);
