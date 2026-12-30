@@ -1108,6 +1108,8 @@ var st=document.createElement('style');
 st.textContent='@keyframes slideIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}';
 document.head.appendChild(st);
 var VIEWS=['vHome','vGroup','vCreate','vPay','vCode','vCase','vVerdict','vRoom','vDefend','vRecord','vReport','vAdmin'];
+/* footer belongs to the scrolling home body so the dock stays pinned to the bottom */
+try{var FOOTEL=document.querySelector('.foot'), HB=document.querySelector('#vHome .body'); if(FOOTEL&&HB)HB.appendChild(FOOTEL);}catch(e){}
 var CUR='vHome', HIST_INIT=false;
 function go(id,noPush){
   VIEWS.forEach(function(v){var el=$(v);if(el){el.classList.remove('on');el.hidden=true;}});
