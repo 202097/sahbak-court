@@ -133,6 +133,14 @@ h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;colo
 /* ---------- verdict card (cream paper, per reference) ---------- */
 .vcard{position:relative;background:#f7f0df;color:#141312;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.5);margin-top:6px;display:flex;flex-direction:column;animation:cardDrop .42s cubic-bezier(.2,.9,.25,1.05) both}
 .vcard .hazard{height:14px;flex:0 0 auto;background:repeating-linear-gradient(135deg,#d4a024 0 11px,#141312 11px 22px)}
+.summons{position:relative;background:#f7f0df;color:#141312;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.5);margin-top:12px;padding-bottom:20px}
+.summons .hz{height:14px;background:repeating-linear-gradient(135deg,#d4a024 0 11px,#141312 11px 22px)}
+.srow{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px 0;font-size:10.5px;letter-spacing:.08em;color:#6b6456}
+.srow b{font-size:13.5px;letter-spacing:0;color:#141312}
+.scode{font-family:var(--kufi);font-size:44px;font-weight:800;letter-spacing:.16em;text-align:center;direction:ltr;margin:26px 0 4px}
+.sstamp{position:absolute;left:8px;top:58px;transform:rotate(-13deg);border:3px dashed #c0392b;color:#c0392b;border-radius:10px;padding:5px 11px;font-weight:800;font-size:14px;opacity:.8;letter-spacing:.04em}
+.sline{padding:6px 22px 0;font-size:13.5px;line-height:1.85;color:#3a362c;text-align:center}
+.slink{font-size:10.5px;color:#8a857c;text-align:center;word-break:break-all;direction:ltr;margin-top:12px;padding:0 10px}
 .vcard .ctop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px 0}
 .vcard .cbadge{background:#141312;color:#fff;font-family:var(--kufi);font-size:11px;font-weight:600;padding:7px 13px;border-radius:999px;white-space:nowrap}
 .vcard .ccourt{text-align:right}
@@ -357,22 +365,24 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
 
   <!-- ============ S3b opened (code + link) ============ -->
   <section class="view" id="vCode">
-    <div class="body tight">
-      <div class="eyebrow">اتفتحت · القضية شغالة</div>
-      <h1 id="codeTitle" style="font-size:30px;margin-bottom:6px">اللينك<br>للجروب</h1>
-      <p class="lede" id="codeLead">القضية بتقفل أول ما ٥ يصوّتوا — أو بعد ٣٠ دقيقة. الحكم بينزل لوحده.</p>
-      <div style="margin-top:16px">
-        <div class="lbl" id="codeLbl">كود القضية</div>
-        <div class="code" id="codeBox">—</div>
+    <div class="body tight" style="justify-content:center">
+      <div class="eyebrow">ورقة استدعاء · من محكمة الصحاب</div>
+      <div class="summons">
+        <div class="hz"></div>
+        <div class="srow"><b>محكمة الصحاب</b><span>ورقة استدعاء</span></div>
+        <div class="scode" id="codeBox">—</div>
+        <div class="sstamp">استدعاء</div>
+        <div class="sline" id="codeLead">الحكم بينزل لوحده بعد ٣٠ دقيقة أو أول ما ٥ يصوّتوا.</div>
       </div>
-      <div class="wa" style="margin-top:16px" id="waBox">—</div>
-      <div id="linkWrap" hidden style="margin-top:12px">
-        <div class="lbl">اللينك</div>
-        <div class="inp" id="linkTxt" dir="ltr" style="display:flex;align-items:center;font-size:12.5px;overflow:auto;white-space:nowrap;-webkit-user-select:all;user-select:all"></div>
+      <div id="codeTitle" hidden></div>
+      <div class="lbl" id="codeLbl" hidden>كود القضية</div>
+      <div class="wa" id="waBox" hidden></div>
+      <div id="linkWrap" hidden>
+        <div class="slink" id="linkTxt" dir="ltr"></div>
       </div>
     </div>
     <div class="dock">
-      <button class="btn b-wa" id="btnWa">واتساب</button>
+      <button class="btn b-accent" id="btnWa" style="min-height:56px;font-size:16px">ابعت للجنة</button>
       <div class="two">
         <button class="btn b-line b-sm" id="btnCopyCode">انسخ</button>
         <button class="btn b-line b-sm" id="btnOpenCase">افتح</button>
@@ -1328,7 +1338,7 @@ function showCode(o){
   $('codeBox').textContent=code||'—';
   $('waBox').textContent=txt;
   $('codeTitle').innerHTML=isRoom?'كود القاعة<br>واحد للكل':'ابعت اللينك<br>للجروب';
-  $('codeLead').textContent=isRoom?'القاعة فتحت. الكود ده يدخل بيه الكل ببلاش — ابعته في الجروب.':'القضية بتقفل أول ما ٥ يصوّتوا — أو بعد ٣٠ دقيقة. الحكم بينزل لوحده.';
+  $('codeLead').textContent=isRoom?'القاعة فتحت. الكود ده يدخل بيه الكل ببلاش — ابعته في الجروب.':'الحكم بينزل لوحده بعد ٣٠ دقيقة أو أول ما ٥ يصوّتوا.';
   $('codeLbl').textContent=isRoom?'كود القاعة':'كود القضية';
   $('linkTxt').textContent=isRoom?(base+'?room='+code):(base+'?c='+o.id);
   $('linkWrap').hidden=false;
@@ -1338,12 +1348,9 @@ function showCode(o){
   };
   $('btnWa').onclick=function(){
     var num=(o&&o.wa)||(PENDING&&PENDING.wa)||'';
-    if(!num){
-      toast('الرقم مش مظبوط — بنسخ اللينك وابعته بنفسك');
-      try{navigator.clipboard&&navigator.clipboard.writeText(txt);}catch(e){}
-      return;
-    }
-    window.open('https://wa.me/'+num+'?text='+encodeURIComponent(txt),'_blank');
+    var url='https://wa.me/'+(num||'')+'?text='+encodeURIComponent(txt);
+    var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener';
+    document.body.appendChild(a); a.click(); a.remove();
   };
   $('btnOpenCase').onclick=function(){location.href=isRoom?(base+'?room='+code):(base+'?c='+o.id);};
   go('vCode');
