@@ -222,6 +222,13 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <div class="prow"><span>اللي بيحكم</span><b>ببلاش · من غير حساب</b></div>
         <div class="prow"><span>الحكم</span><b>بيطلع في ٢٤ ساعة</b></div>
       </div>
+      <div id="mineCase" hidden style="margin-top:16px">
+        <div class="eyebrow" style="margin-bottom:8px">عندك قضية مفتوحة</div>
+        <button class="btn b-accent" id="mineCaseBtn" style="justify-content:space-between;padding:0 16px">
+          <span id="mineCaseTxt" style="font-size:14px;font-weight:600">كمّل من هنا</span>
+          <span style="font-size:18px">‹</span>
+        </button>
+      </div>
       <div id="homeCase" hidden style="margin-top:16px">
         <div class="eyebrow" style="margin-bottom:8px">قضية شغالة دلوقتي</div>
         <button class="btn b-line" id="homeCaseBtn" style="justify-content:space-between;padding:0 16px">
@@ -869,6 +876,17 @@ function caseNo(c){ return c.num?ar(c.num):ar(100+hash(c.id)%900); }
 /* ---------- S1 home ---------- */
 async function loadHome(){
   try{
+    var last=null; try{last=localStorage.getItem('sb_lastcase');}catch(e){}
+    if(last){
+      try{
+        var mc=await Data.getCase(last);
+        if(mc&&mc.id&&!isClosed(mc)){
+          $('mineCaseTxt').textContent=(mc.creator_name||'حد')+' ضد '+mc.accused+' — كمّل من هنا';
+          $('mineCaseBtn').onclick=function(){location.href=base+'?c='+encodeURIComponent(mc.id);};
+          $('mineCase').hidden=false;
+        }else{ try{localStorage.removeItem('sb_lastcase');}catch(e){} }
+      }catch(e){}
+    }
     var c=await Data.latestLive();
     if(c&&c.id){
       $('homeCaseTxt').textContent=(c.creator_name||'حد')+' ضد '+c.accused;
@@ -1200,6 +1218,11 @@ async function startCase(id){
     VOTES=await Data.votes(id);
     MYVOTE=store('sb_vote_'+id);
     paintCase();
+    if((VOTES||[]).length>=5&&!isClosed(c)){
+      try{Data.closeCase(c.id);}catch(e){}
+      c.closes_at=new Date(nowMs()-1000).toISOString();
+      showVerdict();return;
+    }
     if(isClosed(c)){showVerdict();return;}
     if(MYVOTE){
       $('voteDock').hidden=false;
