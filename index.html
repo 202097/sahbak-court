@@ -105,6 +105,7 @@ h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;colo
 .legend{display:flex;justify-content:center;gap:10px;font-size:12px;color:var(--muted);margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
 .legend b{color:var(--ivory)}
+.cstamp.pending{border-color:#9a948a;color:#9a948a;opacity:.8;text-shadow:none}
 /* seal + verdict */
 .stage{position:relative;display:flex;flex-direction:column;align-items:center;padding:8px 0 0}
 .judge{width:88px;height:94px;margin-bottom:-4px;opacity:.95}
@@ -281,14 +282,6 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
           <p class="hintline" id="chargeCount" style="text-align:left">٠ / ٩٠</p>
           <div class="chips" id="chargeChips"></div>
         </div>
-        <div class="fld">
-          <label class="lbl">العقوبة · لفّ العجلة</label>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
-            <canvas id="wheel" width="520" height="520" style="width:210px;height:210px;cursor:pointer;touch-action:manipulation"></canvas>
-            <div id="wheelRes" style="font-family:var(--kufi);font-size:15px;color:var(--muted);min-height:22px;text-align:center">دوس على العجلة</div>
-            <button type="button" class="btn b-line b-sm" id="wheelAuto" style="font-size:11.5px;min-height:34px">المحكمة تختار</button>
-          </div>
-        </div>
         <button type="button" class="btn b-line b-sm" id="moreBtn" style="margin:2px 0 12px;font-size:12.5px">خيارات ▾</button>
         <div id="moreOpts" hidden>
         <div class="fld">
@@ -451,6 +444,11 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <path d="M93 63l10-6"/>
         <path d="M100 51l9 6-4 6-9-6Z"/>
       </svg>
+      <div id="vwheelWrap" hidden style="text-align:center;margin:6px 0 4px">
+        <div class="eyebrow" style="margin-bottom:6px">المحكمة بتحدد العقوبة</div>
+        <canvas id="wheel" width="520" height="520" style="width:230px;height:230px;cursor:pointer;touch-action:manipulation"></canvas>
+        <div id="wheelRes" style="font-family:var(--kufi);font-size:16px;color:var(--muted);min-height:24px;text-align:center;margin-top:6px">دوس على العجلة</div>
+      </div>
       <div class="vcard" id="vcard">
         <div class="hazard"></div>
         <div class="ctop">
@@ -1148,6 +1146,11 @@ function spinWheel(){
       wheelSpin=false; WHEEL_PEN=WHEEL_PENS[target]; window.__wheelPenalty=WHEEL_PEN;
       var el=$('wheelRes'); if(el){el.textContent=WHEEL_PEN; el.style.color='#d4a024';}
       try{blip(520);setTimeout(function(){blip(700);},120);}catch(err){}
+      if(CASE&&isClosed(CASE)){
+        CASE.penalty=WHEEL_PEN;
+        try{sf(SB+'/rest/v1/cases?id=eq.'+encodeURIComponent(CASE.id),{method:'PATCH',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({penalty:WHEEL_PEN})});}catch(err){}
+        setTimeout(function(){showVerdict();},1400);
+      }
     }
   })(t0);
 }
@@ -1599,6 +1602,7 @@ function wrapText(x,text,maxW){
 function cardData(){
   var v=verdictOf(CASE), ex=execState(CASE);
   var word,stampTxt,line='';
+  if(!isClosed(CASE))return {stamp:'قيد النظر',line:'الحكم بينزل لما الجلسة تقفل',review:false,pending:true};
   if(v.kind==='closed'){word='الملف اتقفل';stampTxt='اتقفل';line='مفيش أدلة كافية';}
   else if(v.kind==='guilty'){word='مذنب';stampTxt='مذنب';line=penFor(CASE);}
   else if(v.kind==='innocent'){word='بريء';stampTxt='بريء';line='براءة — مفيش عزومة';}
@@ -1740,20 +1744,26 @@ function buildReacts(){
 }
 function showVerdict(){
   stopMurmur(); gong();
-  try{
-    var permit=0; try{permit=parseInt(localStorage.getItem('sb_permit')||'0',10)||0;}catch(e){}
-    var paid=!!(CASE&&(CASE.payment_verified||permit>nowMs()));
-    if($('btnPayCard'))$('btnPayCard').hidden=paid;
-    if($('cardShareWrap'))$('cardShareWrap').hidden=!paid;
-    if($('btnPayCard'))$('btnPayCard').onclick=function(){
-      PENDING={kind:'permit',caseId:CASE.id,me:store('sb_me')||'حد'};
-      paintPay(); go('vPay');
-    };
-  }catch(e){}
   if(!CASE)return;
   var v=verdictOf(CASE), t=tally();
+  var closedNow=isClosed(CASE);
+  var permit=0; try{permit=parseInt(localStorage.getItem('sb_permit')||'0',10)||0;}catch(e){}
+  var paid=!!(CASE.payment_verified||permit>nowMs());
+  var guilt=(v.kind==='guilty'||v.kind==='tie');
+  var stage = !closedNow ? 'pending' : (guilt&&!CASE.penalty ? 'wheel' : ((guilt&&!paid) ? 'pay' : 'card'));
+  if($('vwheelWrap'))$('vwheelWrap').hidden=(stage!=='wheel');
+  if($('vcard'))$('vcard').style.display=(stage==='wheel'||stage==='pay')?'none':'';
+  if($('cardShareWrap'))$('cardShareWrap').hidden=(stage!=='card');
+  if($('btnPayCard'))$('btnPayCard').hidden=(stage!=='pay');
+  if($('btnPayCard'))$('btnPayCard').onclick=function(){
+    PENDING={kind:'permit',caseId:CASE.id,me:store('sb_me')||'حد'};
+    paintPay(); go('vPay');
+  };
+  if($('btnDownload'))$('btnDownload').disabled=(stage!=='card');
+  if($('btnShareCard'))$('btnShareCard').disabled=(stage!=='card');
   var word,stampTxt,line='',state='';
-  if(v.kind==='closed'){word='الملف اتقفل';stampTxt='اتقفل';state='مفيش أدلة كافية';line='مفيش أدلة كافية';}
+  if(stage==='pending'){word='قيد النظر';stampTxt='قيد النظر';state='قيد النظر';line='الحكم بينزل لما الجلسة تقفل';}
+  else if(v.kind==='closed'){word='الملف اتقفل';stampTxt='اتقفل';state='مفيش أدلة كافية';line='مفيش أدلة كافية';}
   else if(v.kind==='guilty'){word='مذنب';stampTxt='مذنب';state=v.final?'نهائي':'لحد دلوقتي';line=penFor(CASE);}
   else if(v.kind==='innocent'){word='بريء';stampTxt='بريء';state=v.final?'نهائي':'لحد دلوقتي';line='براءة — مفيش عزومة';}
   else {word='تعادل';stampTxt='تعادل';state=v.final?'نهائي':'لحد دلوقتي';line='تعادل — المحكمة قررت الإدانة · '+penFor(CASE);}
@@ -1761,13 +1771,13 @@ function showVerdict(){
   $('cAccused').textContent=CASE.accused;
   $('cCharge').textContent=CASE.charge;
   $('cStamp').textContent=stampTxt;
-  $('cLine').textContent='الحكم: '+line;
+  $('cLine').textContent=(stage==='pending'?line:('الحكم: '+line));
   var why=whyText(CASE,v.kind==='tie'?'tie':(v.kind==='open'?'closed':v.kind));
   $('verdictWhy').textContent=why;
   countTo($('vG'),t.g,700); countTo($('vI'),t.i,700);
   $('vState').textContent=state;
   var ex=execState(CASE);
-  $('cStamp').className='cstamp'+(ex==='done'?' ok':'');
+  $('cStamp').className='cstamp'+(ex==='done'?' ok':'')+(stage==='pending'?' pending':'');
   if(ex==='done'){ $('cStamp').textContent='تم التنفيذ'; }
   $('btnExecuted').hidden=(ex==='done'||ex==='overdue');
   if(ex==='done'){
