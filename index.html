@@ -662,16 +662,56 @@ function blip(freq){
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.14,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
   o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.18);
 }
+var MURMUR=null;
+function tickSound(){
+  if(MUTED)return; var c=ac(); if(!c)return;
+  var t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+  o.type='square'; o.frequency.setValueAtTime(1050,t);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.022,t+0.006); g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.06);
+}
+function startMurmur(){
+  if(MURMUR||MUTED)return; var c=ac(); if(!c)return;
+  try{
+    var len=Math.floor(c.sampleRate*2), buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*0.35;
+    var src=c.createBufferSource(); src.buffer=buf; src.loop=true;
+    var f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=430; f.Q.value=0.6;
+    var g=c.createGain(); g.gain.value=0.016;
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+    MURMUR={src:src,g:g};
+  }catch(e){}
+}
+function stopMurmur(){
+  if(!MURMUR)return;
+  try{var c=AC; MURMUR.g.gain.setTargetAtTime(0.0001,c.currentTime,0.12); MURMUR.src.stop(c.currentTime+0.5);}catch(e){}
+  MURMUR=null;
+}
+function gong(){
+  if(MUTED)return; var c=ac(); if(!c)return;
+  var t=c.currentTime;
+  [110,165,220].forEach(function(fr,i){
+    var o=c.createOscillator(), g=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(fr,t);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16/(i+1),t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+1.8);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+1.9);
+  });
+}
 function paintMute(){
   $('icoMute').hidden=!MUTED; $('icoSound').hidden=MUTED;
   $('muteBtn').classList.toggle('on',!MUTED);
   $('muteBtn').setAttribute('aria-label',MUTED?'الصوت مقفول':'الصوت شغال');
 }
-$('muteBtn').addEventListener('click',function(){MUTED=!MUTED;paintMute();if(!MUTED)blip(880);});
+$('muteBtn').addEventListener('click',function(){
+  MUTED=!MUTED;paintMute();try{localStorage.setItem('sb_mute',MUTED?'1':'0');}catch(e){}
+  if(MUTED){stopMurmur();}else{blip(880);if(CUR==='vCase'&&CASE&&!isClosed(CASE))startMurmur();}
+});
 document.addEventListener('pointerdown',function once(){
   document.removeEventListener('pointerdown',once);
-  if(!USER_TOUCHED){USER_TOUCHED=true; if(MUTED){MUTED=false;paintMute();} ac();}
+  if(!USER_TOUCHED){USER_TOUCHED=true; if(MUTED){MUTED=false;paintMute();} ac();
+    if(CUR==='vCase'&&CASE&&!isClosed(CASE))startMurmur();}
 },true);
+try{if(localStorage.getItem('sb_mute')==='1')MUTED=true;}catch(e){}
 paintMute();
 
 /* ---------- motion helpers ---------- */
@@ -1201,10 +1241,28 @@ function startTimer(){
       showVerdict();
       return;
     }
-    var h=Math.floor(left/3600e3), m=Math.floor(left/60e3)%60;
-    $('caseTimer').textContent=(h>0?(ar(h)+' ساعة و'):'')+ar(m)+' دقيقة — أو أول ما ٥ يصوّتوا';
+    var h=Math.floor(left/3600e3), m=Math.floor(left/60e3)%60, sec=Math.floor(left/1000)%60;
+    var mm=(m<10?'0':'')+m, ss=(sec<10?'0':'')+sec;
+    $('caseTimer').textContent=(h>0?(ar(h)+' ساعة و'):'')+ar(mm)+':'+ar(ss)+' — أو أول ما ٥ يصوّتوا';
+    tickSound();
+    if(++ticks%8===0)refreshVotes();
   }
-  tick(); POLL=setInterval(tick,30000);
+  var ticks=0;
+  tick(); POLL=setInterval(tick,1000);
+}
+async function refreshVotes(){
+  if(!CASE||isClosed(CASE))return;
+  try{
+    var v=await Data.votes(CASE.id);
+    if(v&&v.length!==(VOTES||[]).length){
+      VOTES=v; paintCase();
+      if(v.length>=5){
+        try{await Data.closeCase(CASE.id);}catch(e){}
+        CASE.closes_at=new Date(nowMs()-1000).toISOString();
+        showVerdict();
+      }
+    }
+  }catch(e){}
 }
 async function startCase(id){
   go('vCase');
@@ -1215,6 +1273,7 @@ async function startCase(id){
     $('caseGone').hidden=true;$('caseBody').hidden=false;
     CASE=c;
     document.title='قضية على '+c.accused+' — محكمة الشلة';
+    if(USER_TOUCHED&&!isClosed(c))startMurmur();
     VOTES=await Data.votes(id);
     MYVOTE=store('sb_vote_'+id);
     paintCase();
@@ -1432,6 +1491,7 @@ function buildReacts(){
   });
 }
 function showVerdict(){
+  stopMurmur(); gong();
   if(!CASE)return;
   var v=verdictOf(CASE), t=tally();
   var word,stampTxt,line='',state='';
