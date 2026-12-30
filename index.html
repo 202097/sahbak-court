@@ -1464,6 +1464,7 @@ function tally(){
 function isClosed(c){
   if(!c)return false;
   if(c.status&&c.status!=='live')return true;
+  if((VOTES||[]).length>=5)return true;
   var t=c.closes_at?new Date(c.closes_at).getTime():0;
   return t>0&&nowMs()>t;
 }
