@@ -1869,10 +1869,11 @@ function showVerdict(){
     var cw=$('cardShareWrap'); if(cw)cw.style.display=(stage==='card')?'':'none';
   }catch(e){}
   try{
-    var vb=document.querySelector('#vVerdict .body');
-    if(vb)vb.style.paddingBottom=(stage==='card'||stage==='pending')?'250px':(stage==='pay'?'170px':'150px');
-    if($('btnReceipt'))$('btnReceipt').style.display=((stage==='card'&&(CASE.receipt_url||CASE.payment_claimed))||stage==='pending')?'none':'';
-    if($('btnExecuted'))$('btnExecuted').style.display=(stage==='pending')?'none':'';
+    var guiltNow=(v.kind==='guilty'||v.kind==='tie');
+    if($('btnReceipt'))$('btnReceipt').style.display=(guiltNow&&stage!=='pending')?'':'none';
+    if($('btnExecuted'))$('btnExecuted').style.display=(guiltNow&&stage!=='pending')?'':'none';
+    var vb=document.querySelector('#vVerdict .body'), dk=document.querySelector('#vVerdict .dock');
+    if(vb&&dk){ vb.style.paddingBottom=(dk.offsetHeight+18)+'px'; }
   }catch(e){}
   if($('btnDownload'))$('btnDownload').disabled=(stage!=='card');
   if($('btnShareCard'))$('btnShareCard').disabled=(stage!=='card');
