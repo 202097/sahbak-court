@@ -16,6 +16,16 @@ module.exports = async (req, res) => {
   const key = process.env.GEMINI_KEY;
   if (!key) { res.status(200).json({ ok: false, text, reason: 'no_key_in_env' }); return; }
 
+  if (body && body.list) {
+    try {
+      const lr = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + key);
+      const lj = await lr.json();
+      const names = (lj.models || []).map(m => m.name).filter(n => /generateContent/.test((lj.models || []).find(x => x.name === n).supportedGenerationMethods || []));
+      res.status(200).json({ ok: true, models: names.slice(0, 40) });
+    } catch (e) { res.status(200).json({ ok: false, reason: 'list_failed' }); }
+    return;
+  }
+
   const prompt = 'انت كاتب محضر في "محكمة الصحاب" بين أصحاب في مصر. حوّل الجملة دي لتهمة قضائية مضحكة بأسلوب قاضي مصري ساخر: سطر واحد، أقصى حاجة ٨٥ حرف، من غير علامات تنصيص ومن غير إيموجي ومن غير أي شرح. الجملة: ' + text;
   const reasons = [];
 
