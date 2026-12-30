@@ -1435,6 +1435,7 @@ function startTimer(){
     if(left<=0){
       $('caseTimer').textContent='اتقفلت';
       try{cancelAnimationFrame(POLL);}catch(e){} clearInterval(POLL);POLL=null;
+      if(CASE&&!isClosed(CASE)){CASE.closes_at=new Date(nowMs()-1000).toISOString();try{Data.closeCase(CASE.id);}catch(e){}}
       showVerdict();
       return;
     }
