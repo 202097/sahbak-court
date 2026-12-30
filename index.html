@@ -244,13 +244,15 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <h1 style="font-size:31px;margin-bottom:10px">مين هتحاكم؟</h1>
       <button type="button" id="btnRandom" class="btn b-line b-sm" style="margin-bottom:14px">لفّ قضية عشوائية</button>
       <form id="createForm" novalidate>
-        <div class="fld">
-          <label class="lbl" for="meInp">اسمك</label>
-          <input class="inp" id="meInp" maxlength="20" placeholder="اسمك الأول" autocomplete="off">
-        </div>
-        <div class="fld">
-          <label class="lbl" for="accusedInp">اسم صاحبك</label>
-          <input class="inp" id="accusedInp" maxlength="24" placeholder="اسم أول أو لقب" autocomplete="off">
+        <div class="two" style="gap:10px">
+          <div class="fld" style="margin:0">
+            <label class="lbl" for="meInp">اسمك</label>
+            <input class="inp" id="meInp" maxlength="20" placeholder="اسمك الأول" autocomplete="off">
+          </div>
+          <div class="fld" style="margin:0">
+            <label class="lbl" for="accusedInp">اسم صاحبك</label>
+            <input class="inp" id="accusedInp" maxlength="24" placeholder="اسم أول أو لقب" autocomplete="off">
+          </div>
         </div>
         <div class="fld">
           <label class="lbl" for="chargeInp">التهمة</label>
@@ -258,6 +260,14 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
           <p class="hintline" id="chargeCount" style="text-align:left">٠ / ٩٠</p>
           <div class="chips" id="chargeChips"></div>
         </div>
+        <div class="fld">
+          <label class="lbl" for="penaltyInp">العقوبة</label>
+          <select class="inp" id="penaltyInp" style="height:48px">
+            <option value="">المحكمة تختار</option>
+          </select>
+        </div>
+        <button type="button" class="btn b-line b-sm" id="moreBtn" style="margin:2px 0 12px;font-size:12.5px">خيارات أكتر ▾</button>
+        <div id="moreOpts" hidden>
         <div class="fld">
           <label class="lbl" for="whenInp">امتى حصلت <span style="color:#5f5c58">· اختياري</span></label>
           <input class="inp" id="whenInp" maxlength="30" placeholder="امبارح · الجمعة اللي فاتت" autocomplete="off">
@@ -279,12 +289,13 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
           <input class="inp" id="waInp" dir="ltr" inputmode="tel" maxlength="20" placeholder="01xxxxxxxxx" autocomplete="off" style="text-align:left">
           <p class="hintline">الرقم مش بيتخزن — بيفضل في المتصفح وبيتحوّل للينك وقت الإرسال.</p>
         </div>
+        </div>
         <p class="small ac center" id="formMsg" style="min-height:18px"></p>
       </form>
     </div>
     <div class="dock">
       <div class="hint">الدفع خطوة واحدة · القضية بتفتح على طول</div>
-      <button class="btn b-accent" id="submitBtn">العدالة بجنيه</button>
+      <button class="btn b-accent" id="submitBtn">ارفع القضية · ١ جنيه</button>
     </div>
   </section>
 
@@ -837,6 +848,7 @@ var REP_REASONS=['إساءة أو كلام وحش','بيانات حد حقيقي
 
 function penFor(c){
   if(c&&c.penalty_brand)return 'روح هات حاجة من '+c.penalty_brand;
+  if(c&&c.penalty)return c.penalty;
   var seed=hash(c.id||'x'), i=seed%PENALTIES.length;
   return PENALTIES[i];
 }
@@ -887,6 +899,16 @@ function openCreate(){
 $('chargeInp').addEventListener('input',function(){
   $('chargeCount').textContent=ar(this.value.length)+' / ٩٠';
 });
+(function(){
+  var sel=$('penaltyInp');
+  PENALTIES.forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=t;sel.appendChild(o);});
+  var mb=$('moreBtn');
+  mb.addEventListener('click',function(){
+    var o=$('moreOpts'); o.hidden=!o.hidden;
+    mb.textContent=o.hidden?'خيارات أكتر ▾':'خيارات أقل ▴';
+    blip(560);
+  });
+})();
 $('btnRandom').addEventListener('click',function(){
   var nm=['كريم','هشام','سيف','مروان','زياد','عمر','طارق','يوسف','حسن','نادر'];
   var ch=CHARGES.slice();
@@ -918,6 +940,7 @@ $('submitBtn').addEventListener('click',async function(){
     where:($('whereInp').value||'').replace(/[<>]/g,' ').trim().slice(0,30),
     witness:($('witnessInp').value||'').replace(/[<>]/g,' ').trim().slice(0,20),
     brand:($('brandInp')?($('brandInp').value||'').replace(/[<>]/g,' ').trim().slice(0,24):''),
+    penalty:($('penaltyInp')?($('penaltyInp').value||''):''),
     wa:normWa($('waInp').value||'')
   };
   msg.textContent='';
@@ -975,7 +998,7 @@ $('payDone').addEventListener('click',async function(){
   }
   var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   var payload={
-    id:id, accused:PENDING.name, creator_name:PENDING.me, charge:PENDING.ch, penalty:null,
+    id:id, accused:PENDING.name, creator_name:PENDING.me, charge:PENDING.ch, penalty:(PENDING.penalty||null),
     token:store('sb_anon')||null, ref_code:REF, txref:($('payTx').value||'').slice(0,40),
     payment_claimed:true, payment_verified:false, status:'live',
     accused_name:PENDING.name, closes_at:new Date(nowMs()+3600e3*CLOSE_H).toISOString()
