@@ -616,6 +616,20 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
 
 <div class="flash" id="flash"></div>
 <div class="toast" id="toast"></div>
+<div id="permitReceipt" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:90;padding:20px">
+  <div style="width:100%;max-width:330px;background:#efe6d6;color:#141312;border-radius:14px;padding:20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.55);position:relative">
+    <div style="height:10px;background:repeating-linear-gradient(45deg,#141312 0 10px,#d4a024 10px 20px);border-radius:3px;margin:-12px -6px 14px"></div>
+    <div style="font-family:var(--kufi);font-size:10px;letter-spacing:.18em;color:#6b6456">محكمة الصحاب · إيصال محضر</div>
+    <h2 style="font-size:22px;margin:8px 0 4px;color:#141312">المحضر ختم قضيتك</h2>
+    <div style="border-top:1px dashed #b9ad93;margin:10px 0;padding-top:10px;font-size:12.5px;color:#5d5749">
+      <div style="display:flex;justify-content:space-between;padding:3px 0"><span>القضية</span><b id="rcCase" style="color:#141312">—</b></div>
+      <div style="display:flex;justify-content:space-between;padding:3px 0"><span>التاريخ</span><b id="rcDate" style="color:#141312">—</b></div>
+      <div style="display:flex;justify-content:space-between;padding:3px 0"><span>التصريح</span><b style="color:#141312">ساري ٢٤ ساعة</b></div>
+    </div>
+    <div style="position:absolute;left:16px;top:78px;border:2px dashed #c81e1e;color:#c81e1e;border-radius:8px;padding:4px 9px;font-family:var(--naskh);font-weight:700;font-size:12px;transform:rotate(-7deg);opacity:.8">مدفوع</div>
+    <button class="btn b-accent" id="rcClose" style="margin-top:14px;background:#141312;color:#efe6d6">تمام</button>
+  </div>
+</div>
 
 <div id="vSplash">
   <div class="seal">عدل<br>مؤقت</div>
@@ -1126,7 +1140,12 @@ $('payDone').addEventListener('click',async function(){
     var cid=PENDING.caseId;
     if(cid){try{await Data.setPermit(cid);}catch(e){}}
     b.disabled=false; b.textContent='حوّلت — اختم المحضر';
-    toast('المحضر اتختم ✓ التصريح ساري ٢٤ ساعة');
+    try{
+      $('rcCase').textContent=(CASE&&caseNo(CASE))||'—';
+      $('rcDate').textContent=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+      $('permitReceipt').hidden=false;
+      $('rcClose').onclick=function(){$('permitReceipt').hidden=true;};
+    }catch(e){}
     if(cid){try{CASE=await Data.getCase(cid);CASE.payment_verified=true;}catch(e){}}
     showVerdict(); return;
   }
