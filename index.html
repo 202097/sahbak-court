@@ -214,6 +214,11 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
       <div class="punish">١) افتح إنستاباي أو فودافون كاش — حسب اللي هتدفع بيه.<br>٢) حوّل المبلغ المكتوب جنب الوسيلة اللي اخترتها.<br>٣) اكتب الكود <b id="payRef2">—</b> في خانة الملاحظات (note).<br>٤) ارجع هنا ودوس «حوّلت — افتح القضية».</div>
     </div>
     <div class="actions">
+      <div class="fld" style="margin-top:14px">
+        <label for="payTx">رقم عملية التحويل</label>
+        <input class="inp" id="payTx" type="text" inputmode="text" placeholder="من رسالة التحويل — مثال: 0123456789" autocomplete="off" maxlength="40">
+        <p class="tiny" id="payTxMsg">لازم تكتبه عشان نتأكد من التحويل.</p>
+      </div>
       <button class="btn btn-guilty" id="payDone">حوّلت — افتح القضية</button>
       <button class="btn btn-ghost" id="payBack">ارجع</button>
     </div>
@@ -476,17 +481,53 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
 
   $('payDone').addEventListener('click',async function(){
     if(!PENDING)return;
+    var tx=($('payTx')?$('payTx').value:'').trim().replace(/\s+/g,'');
+    if(!/^[A-Za-z0-9\-]{4,40}$/.test(tx)){$('payMsg').textContent='رقم العملية لازم يكون أرقام وحروف، من ٤ لـ ٤٠ حرف.';$('payTxMsg').textContent='الصيغة مش مظبوطة.';return;}
     var btn=this;btn.disabled=true;$('payMsg').textContent='بنتحقق ونفتح القضية…';
     var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
     try{
-      var r=await fetch(SB+'/rest/v1/cases',{method:'POST',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({id:id,accused:PENDING.name,charge:PENDING.ch,penalty:null,token:getAnon()||null,ref_code:REF,payment_claimed:true})});
-      if(!r.ok)throw new Error(await r.text());
+      var r=await fetch(SB+'/rest/v1/cases',{method:'POST',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({id:id,accused:PENDING.name,charge:PENDING.ch,penalty:null,token:getAnon()||null,ref_code:REF,txref:tx,payment_claimed:true,payment_verified:true,status:'live'})});
+      if(!r.ok){var et=await r.text();
+        if(/duplicate|unique|23505/i.test(et)){$('payMsg').textContent='الرقم ده مستخدم قبل كدا. اكتب رقم العملية الصح.';btn.disabled=false;return;}
+        throw new Error(et);}
+      notifyBoda(id,tx);
       if(PENDING.wa)sessionStorage.setItem('sb_wa_'+id,PENDING.wa);
       sessionStorage.removeItem('sb_ref');
       sessionStorage.removeItem('sb_draft');
       location.href=base+'?c='+id;
     }catch(e){btn.disabled=false;$('payMsg').textContent='مش عارفين نفتح القضية دلوقتي. جرّب تاني.';}
   });
+
+  function notifyBoda(id,tx){
+    try{
+      var body=JSON.stringify({title:'قضية جديدة',message:(REF||'')+' · '+(PENDING&&PENDING.name||'')+' · '+tx,click:base+'?admin=1',priority:4,tags:['scales']});
+      fetch('https://ntfy.sh/sahbak-court-9k2p7q4x1m',{method:'POST',headers:{'Content-Type':'application/json'},body:body}).catch(function(){});
+    }catch(e){}
+  }
+
+  function pendView(c){
+    $('caseNo').textContent=c.num?('#'+ar(c.num)):caseNo(c.id);
+    $('caseDate').textContent=today();
+    $('cAccused').childNodes[0].nodeValue=c.accused;
+    document.title='قضية على '+c.accused+' — محكمة الصحاب';
+    $('caseLead').textContent='بنتأكد من التحويل، القضية هتفتح لوحدها.';
+    try{$('cCharge').parentNode.style.display='none';}catch(e){}
+    try{$('cPenalty').parentNode.style.display='none';}catch(e){}
+    try{$('voteBox').style.display='none';}catch(e){}
+    try{var cd=$('cardCharge');while(cd&&cd!==document.body&&!(cd.className&&/card/.test(cd.className)))cd=cd.parentNode;if(cd&&cd!==document.body)cd.style.display='none';}catch(e){}
+    try{$('btnShareCase').disabled=true;$('btnShareCase').style.opacity='.45';}catch(e){}
+    try{$('btnNew').disabled=true;$('btnNew').style.opacity='.45';}catch(e){}
+    var w=document.createElement('div');w.className='punish';w.id='pendBox';
+    w.innerHTML='<b>القضية مستنية تأكيد التحويل.</b><br>بنتأكد من التحويل، القضية هتفتح لوحدها.<br>لو التحويل اتأكد هتلاقي الصفحة فتحت — من غير ما تعمل حاجة.';
+    try{$('caseLead').parentNode.insertBefore(w,$('caseLead').nextSibling);}catch(e){}
+    var t=setInterval(async function(){
+      try{
+        var r=await fetch(SB+'/rest/v1/cases?id=eq.'+encodeURIComponent(c.id)+'&select=status,payment_verified',{headers:H});
+        var rr=await r.json();
+        if(rr[0]&&(rr[0].status==='live'||rr[0].payment_verified===true)){clearInterval(t);location.reload();}
+      }catch(e){}
+    },10000);
+  }
 
   async function startCase(id){
     hide($('viewCreate'));show($('loading'));
@@ -498,6 +539,7 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
       CASE=rows[0];
     }catch(e){fail('مش قادرين نوصل للمحكمة دلوقتي. جرّب تحدّث الصفحة.');return;}
     hide($('loading'));show($('viewCase'));
+    if(CASE.status&&CASE.status!=='live'){pendView(CASE);return;}
     $('caseNo').textContent=CASE.num?('#'+ar(CASE.num)):caseNo(CASE.id);
     $('caseDate').textContent=today();
     $('cAccused').childNodes[0].nodeValue=CASE.accused;
@@ -661,13 +703,13 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
     rows.forEach(function(c){
       var row=document.createElement('div');row.className='opt';row.style.cssText='flex-wrap:wrap;gap:8px';
       var t=document.createElement('span');t.style.cssText='flex:1 1 100%;text-align:right;font-size:12.5px;line-height:1.7';
-      t.textContent='كود '+(c.ref_code||'—')+' · '+c.accused+' · '+ar(c.votes||0)+' صوت · '+fmtDate(c.created_at)+' · '+(c.payment_verified?'اتأكد':(c.payment_claimed?'متعلن':'لسه'));
+      t.textContent='كود '+(c.ref_code||'—')+' · '+c.accused+' · '+(c.txref?('عملية: '+c.txref):'من غير رقم عملية')+' · '+fmtDate(c.created_at)+' · '+(c.status==='live'?'مفتوحة':(c.payment_claimed?'مستنية التأكيد':'لسه'));
       row.appendChild(t);
       var b1=document.createElement('button');b1.className='btn btn-ghost';b1.style.cssText='flex:1;padding:8px;font-size:12px';
-      b1.textContent=c.payment_verified?'اتأكد ✓':'تم التحويل';b1.disabled=!!c.payment_verified;
+      b1.textContent=(c.status==='live'||c.payment_verified)?'اتأكد ✓':'تم التحويل';b1.disabled=!!(c.status==='live'||c.payment_verified);
       b1.addEventListener('click',function(){adminAct('admin_set_verified',c.id);});
       var b2=document.createElement('button');b2.className='btn btn-ghost';b2.style.cssText='flex:1;padding:8px;font-size:12px';
-      b2.textContent='امسح';
+      b2.textContent='مرفوض';
       b2.addEventListener('click',function(){if(confirm('تحذف القضية وكل أصواتها؟'))adminAct('admin_delete_case',c.id);});
       row.appendChild(b1);row.appendChild(b2);
       box.appendChild(row);
