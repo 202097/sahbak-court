@@ -949,6 +949,7 @@ function go(id,noPush){
       else history.pushState({v:id},'');
     }
   }catch(e){}
+  var ft=document.querySelector('.foot'); if(ft)ft.style.display=(id==='vHome')?'':'none';
   var nb=$('navBack'), nh=$('navHome'), onHome=(id==='vHome');
   if(nb)nb.hidden=onHome; if(nh)nh.hidden=onHome;
   el.hidden=false; el.classList.add('on');
