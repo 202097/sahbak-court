@@ -946,7 +946,7 @@ function go(id,noPush){
 }
 
 /* ---------- state ---------- */
-var CASE=null, VOTES=[], MYVOTE=null, REF=null, PENDING=null, ROOM=null, POLL=null, DEFCASE=null;
+var CASE=null, VOTES=[], MYVOTE=null, REF=null, PENDING=null, ROOM=null, POLL=null, DEFCASE=null, TIMER_ID=0;
 var CHARGES=['بيوصل متأخر دايمًا','بيسحب على القعدات في آخر لحظة','بياكل أكل حد من التلاجة','بياخد فلوس ومبيرجعهاش','بيوعد وميعملش','بيقول سر حد','بينام ويسيب صحابه','بيزعل من أي حاجة'];
 var PENALTIES=['يدفع العشا الجاي','يشيل صورة الحكم على واتساب ٢٤ ساعة','يجيب حلويات للشلة','يعمل القهوة للقعدة الجاية','ممنوع يتكلم في الجروب ٢٤ ساعة','يغسل عربية اللي حكم عليه'];
 var REP_REASONS=['إساءة أو كلام وحش','بيانات حد حقيقية','قضية مكررة','اسم غلط','حاجة تانية'];
@@ -1322,10 +1322,10 @@ function startTimer(){
     tickSound();
     if(++ticks%8===0)refreshVotes();
   }
-  var ticks=0,lastSec=-1;
+  var myId=++TIMER_ID, ticks=0, lastSec=-1;
   tick();
   (function loop(){
-    if(!CASE||!POLL){return;}
+    if(!CASE||myId!==TIMER_ID){return;}
     var st=CASE.created_at?new Date(CASE.created_at).getTime():0;
     var en=st?(st+1800e3):(CASE.closes_at?new Date(CASE.closes_at).getTime():0);
     var sec=Math.min(Math.floor((en-nowMs())/1000),1800);
