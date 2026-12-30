@@ -1778,6 +1778,11 @@ function showVerdict(){
     var cl=document.querySelector('#vVerdict .chipslbl'); if(cl)cl.style.display=(stage==='wheel'||stage==='pay')?'none':'';
     var cw=$('cardShareWrap'); if(cw)cw.style.display=(stage==='card')?'':'none';
   }catch(e){}
+  try{
+    var vb=document.querySelector('#vVerdict .body');
+    if(vb)vb.style.paddingBottom=(stage==='card')?'250px':(stage==='pay'?'170px':'150px');
+    if($('btnReceipt'))$('btnReceipt').style.display=(stage==='card'&&(CASE.receipt_url||CASE.payment_claimed))?'none':'';
+  }catch(e){}
   if($('btnDownload'))$('btnDownload').disabled=(stage!=='card');
   if($('btnShareCard'))$('btnShareCard').disabled=(stage!=='card');
   var word,stampTxt,line='',state='';
