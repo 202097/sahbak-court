@@ -452,8 +452,11 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
     <div class="dock">
       <label class="btn b-line b-sm" id="btnReceipt" style="cursor:pointer">ارفع صورة الإيصال (اختياري)<input type="file" accept="image/*" id="receiptFile" hidden></label>
       <button class="btn b-accent" id="btnExecuted">نفّذت ✓</button>
-      <button class="btn b-wa" id="btnShareCard">شير الكارت</button>
-      <button class="btn b-line b-sm" id="btnDownload">حمّل الكارت PNG</button>
+      <button class="btn b-accent" id="btnPayCard">افتح الكارت المختوم · ١ جنيه</button>
+      <div id="cardShareWrap" hidden>
+        <button class="btn b-wa" id="btnShareCard">شير الكارت</button>
+        <button class="btn b-line b-sm" id="btnDownload">حمّل الكارت PNG</button>
+      </div>
       <div class="two">
         <button class="btn b-line b-sm" id="btnNewCase2">قضية على حد</button>
         <button class="btn b-line b-sm" id="btnHome2">الرئيسية</button>
@@ -1045,7 +1048,8 @@ $('submitBtn').addEventListener('click',async function(){
   REF=sstore('sb_ref')||newRef(); sstore('sb_ref',REF);
   $('payMsg').textContent='';
   paintPay();
-  go('vPay');
+  PENDING.free=true;
+  $('payDone').click();
 });
 function normWa(v){
   var d=(v||'').replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660);})
@@ -1101,7 +1105,7 @@ $('payDone').addEventListener('click',async function(){
   var payload={
     id:id, accused:PENDING.name, creator_name:PENDING.me, charge:PENDING.ch, penalty:(PENDING.penalty||null),
     token:store('sb_anon')||null, ref_code:REF, txref:($('payTx').value||'').slice(0,40),
-    payment_claimed:true, payment_verified:false, status:'live',
+    payment_claimed:!!(($('payTx').value||'').trim()), payment_verified:false, status:'live',
     accused_name:PENDING.name, closes_at:new Date(nowMs()+3600e3*CLOSE_H).toISOString()
   };
   if(PENDING.when)payload.happened_at=PENDING.when;
@@ -1505,6 +1509,15 @@ function buildReacts(){
 }
 function showVerdict(){
   stopMurmur(); gong();
+  try{
+    var paid=!!(CASE&&CASE.payment_verified);
+    if($('btnPayCard'))$('btnPayCard').hidden=paid;
+    if($('cardShareWrap'))$('cardShareWrap').hidden=!paid;
+    if($('btnPayCard'))$('btnPayCard').onclick=function(){
+      PENDING={kind:'card',caseId:CASE.id,me:store('sb_me')||'حد'};
+      paintPay(); go('vPay');
+    };
+  }catch(e){}
   if(!CASE)return;
   var v=verdictOf(CASE), t=tally();
   var word,stampTxt,line='',state='';
