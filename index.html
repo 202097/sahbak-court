@@ -731,7 +731,7 @@ var PAY_DIGITS='01099843922';
 var NT='https://ntfy.sh/sahbak-court-9k2p7q4x1m';
 var CLOSE_H=0.5;
 var $=function(id){return document.getElementById(id);};
-var base=location.origin+location.pathname;
+var base=location.origin+location.pathname.replace(/\/index\.html$/,'/').replace(/\/c\/[^\/]+\/?$/,'/');
 var Q=new URLSearchParams(location.search);
 var MOCK=Q.get('mock')==='1';
 var FILM=Q.get('demo')==='film';
@@ -2357,8 +2357,8 @@ function hideSplash(){
   if(room){hideSplash();startRoom(room);return;}
   var gm=(location.pathname||'').match(/\/c\/([A-Za-z0-9_-]{3,16})\/?$/);
   var gcode=Q.get('g')||(gm&&gm[1]);
-  if(gcode){try{store('sb_group',gcode);}catch(e){} hideSplash(); go('vGroup'); loadGroup(gcode); return;}
   if(cid){hideSplash();startCase(cid);return;}
+  if(gcode){try{store('sb_group',gcode);}catch(e){} hideSplash(); go('vGroup'); loadGroup(gcode); return;}
   go('vHome'); loadHome();
   setTimeout(hideSplash,1100);
   try{flushVotes();setInterval(flushVotes,20000);}catch(e){}
