@@ -914,6 +914,11 @@ var Data=(function(){
       try{return await j('cases?group_code=eq.'+encodeURIComponent(code)+'&select=id,num,accused,creator_name,charge,closes_at,status,penalty,created_at&order=created_at.desc&limit=60')||[];}
       catch(e){return [];}
     },
+    groupVotes:async function(ids){
+      if(!ids||!ids.length)return [];
+      try{return await j('votes?case_id=in.('+ids.map(encodeURIComponent).join(',')+')&select=case_id,vote')||[];}
+      catch(e){return [];}
+    },
     latestLive:async function(){try{var r=await j('cases?status=eq.live&select=id,accused,creator_name,charge,created_at&order=created_at.desc&limit=1');return r&&r[0];}catch(e){return null;}},
     createCase:async function(p){
       var body=Object.assign({},p);
@@ -950,13 +955,11 @@ var Data=(function(){
       }
     },
     setPermit:async function(id){
-      try{
-        var r=await sf(SB+'/rest/v1/cases?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({permit_until:new Date(nowMs()+864e5).toISOString()})});
-        return r.ok;
-      }catch(e){return false;}
+      /* permit lives in localStorage (sb_permit) — anon can't PATCH cases */
+      return true;
     },
     closeCase:async function(id){
-      var r=await sf(SB+'/rest/v1/cases?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({closes_at:new Date().toISOString()})});
+      var r=await sf(SB+'/rest/v1/rpc/close_case',{method:'POST',headers:H,body:JSON.stringify({p_case:id})});
       if(!r.ok)throw new Error('close');
       return true;
     },
@@ -1018,6 +1021,9 @@ function mockData(){
     async latestLive(){return T.cases[0];},
     async createCase(p){var c=Object.assign({},p,{status:'live',payment_verified:true,num:100+Math.floor(Math.random()*900),created_at:new Date().toISOString(),closes_at:new Date(nowMs()+3600e3*0.5).toISOString()});T.cases.push(c);window.__MOCKCASE=c;return true;},
     async votes(cid){return T.votes.filter(function(v){return v.case_id===cid;});},
+    async groupCases(code){return T.cases;},
+    async groupVotes(ids){return T.votes.filter(function(v){return ids.indexOf(v.case_id)>=0;});},
+    async closeCase(id){var c=T.cases.filter(function(x){return x.id===id;})[0];if(c)c.closes_at=new Date(nowMs()-1000).toISOString();return true;},
     async vote(cid,v,val,name){var ex=T.votes.filter(function(x){return x.case_id===cid&&x.voter===v;})[0];if(ex){ex.vote=val;ex.voter_name=name||ex.voter_name;}else T.votes.push({case_id:cid,voter:v,voter_name:name,vote:val});},
     async setDefence(cid,txt){var c=T.cases.filter(function(x){return x.id===cid;})[0];if(c)c.defence=txt;},
     async room(code){return T.rooms.filter(function(r){return r.code===code;})[0];},
@@ -1381,9 +1387,18 @@ async function loadGroup(code){
   code=code||grpCode();
   $('grpCode').textContent=code;
   var rows=[]; try{rows=await Data.groupCases(code);}catch(e){}
+  var vmap={};
+  try{
+    var ids=(rows||[]).map(function(c){return c.id;});
+    if(ids.length&&Data.groupVotes){
+      var vs=await Data.groupVotes(ids);
+      (vs||[]).forEach(function(v){ (vmap[v.case_id]=vmap[v.case_id]||[]).push(v); });
+    }
+  }catch(e){}
   var L=$('grpList'); L.innerHTML='';
   $('grpEmpty').hidden=!!(rows&&rows.length);
   (rows||[]).forEach(function(c){
+    var vs=vmap[c.id]||[], closed=isClosedWith(c,vs), t=tallyOf(vs);
     var d=document.createElement('div');
     d.className='panel'; d.style.margin='0 0 10px'; d.style.cursor='pointer';
     d.style.textAlign='right'; d.style.direction='rtl'; d.style.padding='14px';
@@ -1393,14 +1408,25 @@ async function loadGroup(code){
     t1.style.cssText='font-size:15px;font-weight:700;color:var(--ivory)';
     t1.textContent=(c.creator_name||'حد')+' ضد '+(c.accused||'—');
     var t2=document.createElement('b');
-    var live=(c.status==='live');
-    t2.style.cssText='font-size:11.5px;color:'+(live?'#d4a024':'#9a948a');
-    t2.textContent=live?'قيد النظر':'مقفول';
+    t2.style.cssText='font-size:11.5px;color:'+(closed?'#9a948a':'#d4a024');
+    t2.textContent=closed?'مقفول':'قيد النظر';
     head.appendChild(t1); head.appendChild(t2); d.appendChild(head);
     var ch=document.createElement('div');
     ch.style.cssText='font-size:13px;color:var(--muted);line-height:1.7;margin-top:4px';
     ch.textContent=c.charge||'';
     d.appendChild(ch);
+    if(closed){
+      var k=verdictKindOf(c,vs).kind;
+      var vd=document.createElement('div');
+      vd.style.cssText='margin-top:8px;font-size:13.5px;color:var(--ivory);line-height:1.85';
+      vd.textContent=whyTextFor(c,vs,k);
+      d.appendChild(vd);
+    }else if(t.total){
+      var tl=document.createElement('div');
+      tl.style.cssText='margin-top:8px;font-size:12.5px;color:var(--muted)';
+      tl.textContent=ar(t.g)+' مذنب · '+ar(t.i)+' بريء';
+      d.appendChild(tl);
+    }
     if(c.penalty){
       var pen=document.createElement('div');
       pen.style.cssText='margin-top:6px;font-size:12.5px;color:#d4a024';
@@ -1457,25 +1483,28 @@ function showCode(o){
 }
 
 /* ---------- S4 case ---------- */
-function tally(){
+function tallyOf(vs){
   var g=0,i=0;
-  (VOTES||[]).forEach(function(v){if(v.vote==='guilty')g++;else if(v.vote==='innocent')i++;});
+  (vs||[]).forEach(function(v){if(v.vote==='guilty')g++;else if(v.vote==='innocent')i++;});
   return {g:g,i:i,total:g+i};
 }
-function isClosed(c){
+function tally(){return tallyOf(VOTES);}
+function isClosedWith(c,vs){
   if(!c)return false;
   if(c.status&&c.status!=='live')return true;
-  if((VOTES||[]).length>=5)return true;
+  if((vs||[]).length>=5)return true;
   var t=c.closes_at?new Date(c.closes_at).getTime():0;
   return t>0&&nowMs()>t;
 }
-function verdictOf(c){
-  var t=tally(), closed=isClosed(c);
-  if(t.total===0) return closed?{kind:'closed'}:{kind:'open'};
-  if(t.g>t.i) return {kind:'guilty',final:closed};
-  if(t.i>t.g) return {kind:'innocent',final:closed};
-  return {kind:'tie',final:closed};
+function isClosed(c){return isClosedWith(c,VOTES);}
+function verdictKindOf(c,vs){
+  var t=tallyOf(vs), closed=isClosedWith(c,vs);
+  if(t.total===0) return closed?{kind:'closed',final:true,t:t}:{kind:'open',final:false,t:t};
+  if(t.g>t.i) return {kind:'guilty',final:closed,t:t};
+  if(t.i>t.g) return {kind:'innocent',final:closed,t:t};
+  return {kind:'tie',final:closed,t:t};
 }
+function verdictOf(c){return verdictKindOf(c,VOTES);}
 var WHY={
   guilty:[
     'أغلبية الشلة شافت إن {a} عملها. المحكمة مقتنعة.',
@@ -1498,11 +1527,12 @@ var WHY={
     'القضية قعدت من غير صوت واحد. اتقفلت، ومفيش أدلة كفاية.'
   ]
 };
-function whyText(c,k){
-  var t=tally(), arr=WHY[k]||WHY.closed;
+function whyTextFor(c,vs,k){
+  var t=tallyOf(vs), arr=WHY[k]||WHY.closed;
   var pick=arr[hash((c.id||'')+k)%arr.length];
   return pick.replace(/\{a\}/g,c.accused).replace(/\{c\}/g,c.charge).replace(/\{g\}/g,ar(t.g)).replace(/\{i\}/g,ar(t.i)).replace(/\{n\}/g,ar(t.total));
 }
+function whyText(c,k){return whyTextFor(c,VOTES,k);}
 function avFor(name,red){
   var d=document.createElement('div');d.className='av'+(red?' red':'');
   d.textContent=(name||'؟').trim().charAt(0);
@@ -1523,7 +1553,7 @@ function paintCase(){
   var anyVotes=(t.total>0);
   $('caseBar').hidden=!anyVotes; $('caseLegend').hidden=!anyVotes; $('noVotesLine').hidden=anyVotes;
   var mine=(store('sb_me')||'')===(c.creator_name||'');
-  if($('btnCloseCase'))$('btnCloseCase').hidden=!(mine&&!isClosed(c));
+  if($('btnCloseCase'))$('btnCloseCase').hidden=isClosed(c);
   countTo($('lgG'),t.g,600); countTo($('lgI'),t.i,600);
   var pct=t.total?(t.g/t.total*100):0;
   $('caseBarG').style.width=pct+'%'; $('caseBarI').style.width=(100-pct)+'%';
