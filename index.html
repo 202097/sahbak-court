@@ -401,11 +401,13 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
     <div class="sec" id="roomMain" hidden>
       <div class="sec-h">اللي في القاعة</div>
       <div class="punish" id="roomMembers">—</div>
+      <p class="tiny" id="roomEmpty" hidden style="margin:8px 0 0">القاعة فيها انت بس. ابعت اللينك وخلّي حد تاني يدخل الأول.</p>
       <div class="actions" style="margin-top:8px">
         <button class="btn btn-guilty" id="roomCase">قضية على حد في القاعة</button>
         <button class="btn" id="roomDraw">قرعة</button>
         <button class="btn btn-ghost" id="roomShare">ابعت اللينك للجروب</button>
       </div>
+      <p class="tiny" id="roomWhy" hidden style="margin:6px 0 0">القرعة محتاجة حد تاني في القاعة.</p>
       <div class="fld" style="margin-top:12px">
         <label class="lbl" for="roomNoDraw">بلاش قرعة</label>
         <input type="checkbox" id="roomNoDraw">
@@ -899,11 +901,24 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
     if(mine){$('roomJoin').hidden=true;$('roomMain').hidden=false;}
     $('roomNoDraw').checked=!!ROOM.data.no_draw;
     $('roomDraw').hidden=!!ROOM.data.no_draw;
+    var others=ROOM.members.filter(function(x){return x.device_token!==ROOMDEV;});
+    var enough=others.length>=1;
     var sel=$('roomAccused');sel.textContent='';
-    ROOM.members.forEach(function(x){
-      if(x.device_token===ROOMDEV)return;
+    others.forEach(function(x){
       var o=document.createElement('option');o.value=x.name;o.textContent=x.name;sel.appendChild(o);
     });
+    if($('roomEmpty'))$('roomEmpty').hidden=enough;
+    if($('roomCase'))$('roomCase').hidden=!enough;
+    if(!enough&&$('roomCaseForm'))$('roomCaseForm').hidden=true;
+    if($('roomWhy'))$('roomWhy').hidden=!(enough&&ROOM.data.no_draw)?true:false;
+    if($('roomDraw')){
+      $('roomDraw').hidden=!!ROOM.data.no_draw;
+      $('roomDraw').disabled=!enough;
+      $('roomDraw').style.opacity=enough?'1':'.45';
+    }
+    if($('roomWhy'))$('roomWhy').hidden=!(!enough||!!ROOM.data.no_draw);
+    if(!enough)$('roomWhy').textContent='القرعة محتاجة حد تاني في القاعة.';
+    else if(ROOM.data.no_draw)$('roomWhy').textContent='القرعة متقفلة في القاعة دي.';
     return true;
   }
   async function joinRoom(){
