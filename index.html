@@ -37,6 +37,8 @@ body{font-family:var(--sans);color:var(--text);display:flex;justify-content:cent
 .tb-right{display:flex;align-items:center;gap:8px}
 .iconbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;color:var(--muted);cursor:pointer}
 .iconbtn.on{color:var(--ivory);border-color:#3a3d41}
+.navbtn{width:auto;padding:0 11px 0 7px;gap:5px;display:flex;align-items:center;font-family:var(--kufi);font-size:12px;color:var(--ivory)}
+.navbtn svg{width:15px;height:15px}
 .iconbtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* views */
 .view{display:none;flex:1 1 auto;flex-direction:column;min-height:0;min-width:0}
@@ -192,10 +194,16 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
 <div class="app" id="app">
 
   <div class="top">
-    <div style="display:flex;align-items:center">
-      <span class="mark">قضية</span><span class="tag">محكمة الشلة</span>
+    <div class="tb-right" style="gap:6px">
+      <button class="iconbtn navbtn" id="navBack" hidden aria-label="رجوع">
+        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><span>رجوع</span>
+      </button>
+      <button class="iconbtn" id="navHome" hidden aria-label="الرئيسية" title="الرئيسية">
+        <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6.5 10v9h11v-9"/></svg>
+      </button>
     </div>
-    <div class="tb-right">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="mark">قضية</span><span class="tag">محكمة الشلة</span>
       <button class="iconbtn" id="muteBtn" aria-label="الصوت" title="الصوت">
         <svg id="icoMute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
         <svg id="icoSound" viewBox="0 0 24 24" hidden><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/></svg>
@@ -799,9 +807,20 @@ var st=document.createElement('style');
 st.textContent='@keyframes slideIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}';
 document.head.appendChild(st);
 var VIEWS=['vHome','vCreate','vPay','vCode','vCase','vVerdict','vRoom','vDefend','vRecord','vReport','vAdmin'];
-function go(id){
+var CUR='vHome', HIST_INIT=false;
+function go(id,noPush){
   VIEWS.forEach(function(v){var el=$(v);if(el){el.classList.remove('on');el.hidden=true;}});
   var el=$(id); if(!el)return;
+  CUR=id;
+  try{
+    if(!noPush){
+      if(!HIST_INIT){history.replaceState({v:id},'');HIST_INIT=true;}
+      else if(history.state&&history.state.v===id){}
+      else history.pushState({v:id},'');
+    }
+  }catch(e){}
+  var nb=$('navBack'), nh=$('navHome'), onHome=(id==='vHome');
+  if(nb)nb.hidden=onHome; if(nh)nh.hidden=onHome;
   el.hidden=false; el.classList.add('on');
   el.style.animation='none'; void el.offsetWidth;
   if(!FILM){el.style.animation='slideIn .26s cubic-bezier(.2,.8,.2,1)';}
@@ -836,6 +855,9 @@ async function loadHome(){
       $('homeCaseTxt').textContent=(c.creator_name||'حد')+' ضد '+c.accused;
       $('homeCaseBtn').onclick=function(){location.href=base+'?c='+encodeURIComponent(c.id);};
   if($('btnGoneNew'))$('btnGoneNew').onclick=function(){location.href=base;};
+  if($('navBack'))$('navBack').onclick=function(){ if(history.length>1)history.back(); else go('vHome'); };
+  if($('navHome'))$('navHome').onclick=function(){ location.href=base; };
+  window.addEventListener('popstate',function(e){ var v=(e.state&&e.state.v)||'vHome'; go(v,true); });
       $('homeCase').hidden=false;
     }else{$('homeCase').hidden=true;}
   }catch(e){$('homeCase').hidden=true;}
