@@ -47,7 +47,7 @@ body{font-family:var(--sans);color:var(--text);display:flex;justify-content:cent
 .body.tight{padding-top:14px}
 #vCreate .body,#vCase .body,#vDefend .body,#vReport .body,#vRoom .body{padding-bottom:140px}
 #vVerdict .body{padding-bottom:310px}
-#vPay .body{padding-bottom:260px}
+#vPay .body{padding-bottom:330px}
 .dock{flex:0 0 auto;position:sticky;bottom:0;background:#17181a;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:10px;z-index:30;backdrop-filter:blur(10px)}
 .dock .hint{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.6}
 /* type */
@@ -329,7 +329,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
           <div id="payNum" style="display:inline-block;border:2.5px solid var(--accent);color:var(--accent);border-radius:12px;padding:14px 24px;transform:rotate(-4deg);font-weight:800;font-size:23px;letter-spacing:.1em;direction:ltr;pointer-events:none;user-select:none;-webkit-text-fill-color:var(--accent)">0109 984 3922</div>
           <div style="margin-top:10px;font-size:12px;color:var(--muted)">فودافون كاش أو إنستاباي على نفس الرقم</div>
           <button class="btn b-accent" id="btnCopyNum" style="margin-top:12px;min-height:52px;font-size:15px">انسخ الرقم</button>
-          <div style="margin-top:6px;font-size:11px;color:var(--muted)">انسخه وافتح فودافون كاش أو إنستاباي وحوّل ١ جنيه</div>
+          
         </div>
       </div>
       <div class="panel" style="margin-top:6px">
@@ -338,15 +338,12 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <div class="prow"><span>الوسيلة</span><b>إنستاباي / فودافون كاش</b></div>
         <div class="prow"><span>الحالة</span><b id="payState">مستنيين التحويل</b></div>
       </div>
-      <div class="fld" style="margin-top:16px">
-        <label class="lbl" for="payTx">رقم العملية <span style="color:#5f5c58">· اختياري</span></label>
-        <input class="inp" id="payTx" maxlength="40" placeholder="من إيصال التحويل" autocomplete="off">
-      </div>
       <p class="small" id="payMsg" style="min-height:18px"></p>
     </div>
     <div class="dock">
-      <div class="hint">حوّلت؟ المحضر بيتختم على طول</div>
-      <button class="btn b-accent" id="payDone">حوّلت — اختم المحضر</button>
+      <div class="hint">حوّلت؟ ابعت صورة التحويل — والمحضر بيتختم على طول</div>
+      <button class="btn b-wa" id="btnSendReceipt">ابعت صورة التحويل</button>
+      <button class="btn b-accent" id="payDone">بعتها — افتح الكارت</button>
       <button class="btn b-line b-sm" id="payBack">ارجع</button>
     </div>
   </section>
@@ -1118,7 +1115,15 @@ function paintPay(){
   $('payWhat').textContent=isRoom?('قاعة · '+ar(amt)+' أشخاص'):'قضية فردية';
   $('payNote').textContent=isRoom?'قاعة الشلة: تدفع مرة واحدة، ويطلع كود واحد يدخل بيه الكل ببلاش.':'رسوم فتح القضية. اللي بيحكم مش بيدفع حاجة.';
   $('payRef').textContent=REF||'—';
-  $('payDone').textContent=isRoom?'حوّلت — افتح القاعة':'حوّلت — اختم المحضر';
+  $('payDone').textContent=isRoom?'حوّلت — افتح القاعة':'بعتها — افتح الكارت';
+  if($('btnSendReceipt')){
+    $('btnSendReceipt').onclick=function(){
+      var no=(CASE&&caseNo(CASE))||(PENDING&&PENDING.caseId)||'—';
+      var code=REF||'—';
+      var msg='قضية رقم '+no+' — كود '+code+' — التحويل ١ جنيه';
+      window.open('https://wa.me/'+PAY_DIGITS+'?text='+encodeURIComponent(msg),'_blank');
+    };
+  }
 }
 $('payDone').addEventListener('click',async function(){
   if(!PENDING)return;
@@ -1162,8 +1167,8 @@ $('payDone').addEventListener('click',async function(){
   var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   var payload={
     id:id, accused:PENDING.name, creator_name:PENDING.me, charge:PENDING.ch, penalty:(PENDING.penalty||null),
-    token:store('sb_anon')||null, ref_code:REF, txref:($('payTx').value||'').slice(0,40),
-    payment_claimed:!!(($('payTx').value||'').trim()), payment_verified:false, status:'live',
+    token:store('sb_anon')||null, ref_code:REF, txref:null,
+    payment_claimed:false, payment_verified:false, status:'live',
     accused_name:PENDING.name, closes_at:new Date(nowMs()+3600e3*CLOSE_H).toISOString()
   };
   if(PENDING.when)payload.happened_at=PENDING.when;
@@ -1173,7 +1178,7 @@ $('payDone').addEventListener('click',async function(){
   if(ROOM&&ROOM.id)payload.room_id=ROOM.id;
   try{
     var saved=await Data.createCase(payload);
-    notify('قضية جديدة',REF+' · '+PENDING.name+' · '+($('payTx').value||'—'));
+    notify('قضية جديدة',REF+' · '+PENDING.name);
     sstore('sb_ref','');sstore('sb_draft','');
     try{localStorage.setItem('sb_lastcase',payload.id);}catch(e){}
     var created=(MOCK&&window.__MOCKCASE)?window.__MOCKCASE:((saved&&saved.id)?saved:payload);
