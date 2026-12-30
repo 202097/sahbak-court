@@ -1386,6 +1386,7 @@ async function loadGroup(code){
   (rows||[]).forEach(function(c){
     var d=document.createElement('div');
     d.className='panel'; d.style.margin='0 0 10px'; d.style.cursor='pointer';
+    d.style.textAlign='right'; d.style.direction='rtl'; d.style.padding='14px';
     var head=document.createElement('div');
     head.style.cssText='display:flex;justify-content:space-between;align-items:baseline;gap:8px';
     var t1=document.createElement('span');
