@@ -497,6 +497,11 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       </div>
       <div class="cardbtns">
         <button class="cbtngold" id="btnRestamp" style="grid-column:1/-1">الختم</button>
+        <button id="btnExecVideo" style="grid-column:1/-1;display:none;background:transparent;border:1px solid #3a3d41;color:#f5efe2;border-radius:12px;padding:12px;font-family:var(--kufi);font-weight:700;font-size:15px">فيديو التنفيذ</button>
+      </div>
+      <input type="file" accept="video/*" id="execFile" hidden>
+      <div id="execVideoWrap" hidden style="margin:12px 0 0">
+        <video id="execVideo" controls playsinline preload="metadata" style="width:100%;border-radius:14px;background:#000;display:block"></video>
       </div>
       <div class="chipslbl">تفاعل المصوّتين · اضغط لتجربة الإحساس</div>
       <div class="chipsrow" id="reactChips"></div>
@@ -841,6 +846,40 @@ function goBack(){
 if($('btnGoneNew'))$('btnGoneNew').onclick=function(){location.href=base;};
 if($('btnGoneRetry'))$('btnGoneRetry').onclick=function(){if(LAST_CASE_ID)startCase(LAST_CASE_ID);else location.reload();};
 if($('btnCardPreview'))$('btnCardPreview').onclick=function(){ if(CASE) showVerdict(); };
+function paintExecVideo(stage){
+  try{
+    var has=!!(CASE&&CASE.exec_video);
+    var onCard=(stage==='card');
+    if($('btnExecVideo'))$('btnExecVideo').style.display=(onCard&&!has)?'':'none';
+    if($('execVideoWrap')){
+      $('execVideoWrap').hidden=!(onCard&&has);
+      if(onCard&&has&&$('execVideo').getAttribute('src')!==CASE.exec_video)$('execVideo').setAttribute('src',CASE.exec_video);
+    }
+  }catch(e){}
+}
+if($('btnExecVideo'))$('btnExecVideo').onclick=function(){ if($('execFile'))$('execFile').click(); };
+if($('execFile'))$('execFile').onchange=async function(){
+  var f=this.files&&this.files[0], inp=this;
+  if(!f||!CASE){inp.value='';return;}
+  if(f.size>25*1024*1024){ notify('الفيديو كبير','الحد الأقصى ٢٥ ميجا. قصّره لـ ١٥ ثانية وجرّب تاني.'); inp.value=''; return; }
+  var btn=$('btnExecVideo'), old=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='بيرفع…';}
+  try{
+    var ext=(String(f.name).split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4)||'mp4';
+    var path=CASE.id+'-'+Date.now()+'.'+ext;
+    var up=await sf(SB+'/storage/v1/object/exec/'+encodeURIComponent(path),{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':f.type||'video/mp4','x-upsert':'true','cache-control':'3600'},body:f});
+    if(!up.ok){var t=await up.text();throw new Error(t||'upload');}
+    var url=SB+'/storage/v1/object/public/exec/'+path;
+    await sf(SB+'/rest/v1/rpc/set_exec_video',{method:'POST',headers:H,body:JSON.stringify({p_case:CASE.id,p_url:url})});
+    CASE.exec_video=url;
+    paintExecVideo('card');
+    notify('فيديو التنفيذ','اتعلّق بالقضية '+caseNo(CASE));
+  }catch(e){
+    notify('مش اترفع',String(e&&e.message||e).slice(0,140));
+  }
+  if(btn){btn.disabled=false;btn.textContent=old;}
+  inp.value='';
+};
 function ask(msg,onYes){
   var b=$('askBox'); if(!b){ if(window.confirm(msg))onYes(); return; }
   $('askTxt').textContent=msg;
@@ -913,7 +952,7 @@ var Data=(function(){
     getCase:async function(id){var r=await j('cases?id=eq.'+encodeURIComponent(id)+'&select=*');return r&&r[0];},
     getCaseByRef:async function(ref){var r=await j('cases?ref_code=eq.'+encodeURIComponent(ref)+'&select=*');return r&&r[0];},
     groupCases:async function(code){
-      try{return await j('cases?group_code=eq.'+encodeURIComponent(code)+'&select=id,num,accused,creator_name,charge,closes_at,status,penalty,created_at&order=created_at.desc&limit=60')||[];}
+      try{return await j('cases?group_code=eq.'+encodeURIComponent(code)+'&select=id,num,accused,creator_name,charge,closes_at,status,penalty,created_at,exec_video&order=created_at.desc&limit=60')||[];}
       catch(e){return [];}
     },
     groupVotes:async function(ids){
@@ -1458,6 +1497,13 @@ async function loadGroup(code){
       pen.textContent='العقوبة: '+c.penalty;
       d.appendChild(pen);
     }
+    if(c.exec_video){
+      var ev=document.createElement('div');
+      ev.style.cssText='margin-top:8px';
+      ev.innerHTML='<a href="'+esc(c.exec_video)+'" target="_blank" rel="noopener" style="display:inline-block;border:1px solid #3a3d41;border-radius:10px;padding:7px 12px;font-size:12.5px;color:#f5efe2;text-decoration:none">▶ فيديو التنفيذ</a>';
+      ev.firstChild.onclick=function(ev2){ev2.stopPropagation();};
+      d.appendChild(ev);
+    }
     var meta=document.createElement('div');
     meta.style.cssText='margin-top:6px;font-size:11.5px;color:#6f6a62';
     meta.textContent=(whenStr(c.created_at)||'')+' · قضية رقم '+caseNo(c);
@@ -1935,6 +1981,8 @@ function showVerdict(){
     var guiltNow=(v.kind==='guilty'||v.kind==='tie');
     if($('btnReceipt'))$('btnReceipt').style.display=(guiltNow&&stage==='card')?'':'none';
     if($('btnExecuted'))$('btnExecuted').style.display=(guiltNow&&stage==='card')?'':'none';
+    if($('btnExecVideo'))$('btnExecVideo').style.display=(guiltNow&&stage==='card'&&!CASE.exec_video)?'':'none';
+    paintExecVideo(stage);
     var vb=document.querySelector('#vVerdict .body'), dk=document.querySelector('#vVerdict .dock');
     if(vb&&dk){ vb.style.paddingBottom=(dk.offsetHeight+18)+'px'; }
   }catch(e){}
