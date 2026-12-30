@@ -145,10 +145,26 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
 .vs{font-size:12px;color:var(--muted);margin-top:6px}
 .mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
 @media (min-width:620px){.opt{font-size:14.5px}}
+
+  .topbar{position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:9px 12px; background:rgba(247,242,231,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--rule); margin:0 -2px 10px}
+  .topbar .brand{font-family:'Amiri',serif; font-weight:700; font-size:17px; letter-spacing:.02em}
+  .topbar .back{border:1px solid var(--rule); background:transparent; border-radius:999px; padding:6px 12px; font-size:12.5px; color:var(--ink); font-family:inherit}
+  .topbar .back:active{background:rgba(0,0,0,.05)}
+  section[id^="view"]{animation:rise .26s ease both}
+  @keyframes rise{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+  .seal-drop{animation:sealDrop .55s cubic-bezier(.2,1.35,.4,1) both}
+  @keyframes sealDrop{from{opacity:0; transform:translateY(-30px) rotate(-22deg) scale(.9)} to{opacity:1; transform:none}}
+  .count-up{transition:transform .2s ease}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
 </style>
 </head>
 <body>
 <main class="sheet" id="app">
+  <div class="topbar">
+    <span class="brand">قضية</span>
+    <button class="back" id="btnBack" hidden>→ رجوع</button>
+  </div>
   <div class="disclaimer">محاكمة كوميدية بين أصحاب — مش محكمة حقيقية</div>
 
   <section id="viewCreate">
@@ -158,7 +174,7 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
       <div class="sub">محكمة الشلة · <b>ارفع قضية على صاحبك</b></div>
     </header>
     <p class="tiny" style="margin:10px 0 0"><a href="#" id="btnOpenDefend" style="color:var(--stamp)">انت المتهم؟ افتح قضيتك بالكود</a></p>
-    <p class="note" style="margin-top:14px;border-top:0;padding-top:0">اكتب حاجة صاحبك بيعملها. ابعتله اللينك. صحابك يصوّتوا: مذنب ولا بريء. ويطلعله كارت حكم شكله محكمة حقيقية.</p>
+    <p class="note" style="margin-top:14px;border-top:0;padding-top:0">نوّرت المحكمة. اكتب حاجة صاحبك بيعملها. ابعتله اللينك. صحابك يصوّتوا: مذنب ولا بريء. ويطلعله كارت حكم شكله محكمة حقيقية.</p>
 
     <div class="sec" id="pathChoice">
       <div class="sec-h">ابدأ منين؟</div>
@@ -271,6 +287,7 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
     </header>
 
     <p class="caselead" id="caseLead">قضية مرفوعة على —. صوت مع الشلة: مذنب ولا بريء؟</p>
+    <p class="tiny" id="verdictWhy" hidden style="margin:10px 0 0;line-height:1.9;font-size:12.5px;color:var(--ink-soft)"></p>
     <p class="tiny center" id="caseTimer" style="margin:6px 0 0"></p>
     <p class="tiny center" id="juryNames" style="margin:2px 0 0"></p>
 
@@ -353,6 +370,7 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
         <button class="btn btn-guilty" id="btnDone" hidden>اتنفذ ✓</button>
         <button class="btn" id="btnYourTurn" hidden>دورك انت</button>
         <button class="btn btn-ghost" id="btnSettle" hidden>صلح — ٥ جنيه</button>
+        <button class="btn btn-ghost" id="btnSupport" hidden>ادعم المحكمة بجنيه</button>
       </div>
       <div id="ttBox" hidden style="margin-top:12px">
         <p class="tiny center" style="margin:0 0 8px">فيديو القضية بيتعمل — ارجع بعد كام ساعة شوفه على تيك توك</p>
@@ -579,20 +597,11 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
     var ch=$('chargeInp').value.replace(/[<>\r\n]/g,' ').replace(/\s+/g,' ').trim().slice(0,90);
     if(!ch){msg.textContent='اكتب التهمة الأول (أو اختار واحدة من الاقتراحات).';return;}
     var waRaw=$('waInp')?$('waInp').value:'';
-    msg.textContent='بنجهّز الكود…';
-    REF=await ensureRef();
-    msg.textContent='';
     PENDING={me:me,name:name,ch:ch,wa:normWa(waRaw)};
     try{sessionStorage.setItem('sb_draft',JSON.stringify(PENDING));}catch(e){}
-    $('payRef').textContent=REF;
-    $('payRef2').textContent=REF;
-    $('payMsg').textContent='';
-    $('payState').textContent='مستنيين فلوسك';
-    $('payDone').disabled=false;
-    msg.textContent='';
-    hide($('viewCreate'));show($('viewPay'));
-    document.title='رسوم رفع القضية — محكمة الشلة';
-    window.scrollTo(0,0);
+    msg.textContent='بنفتح القضية…';
+    REF=await ensureRef();
+    await createCase('');
   });
   Array.prototype.forEach.call(document.querySelectorAll('.copybtn'),function(btn){
     btn.addEventListener('click',async function(){
@@ -608,31 +617,45 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
   });
   $('payBack').addEventListener('click',function(){hide($('viewPay'));show($('viewCreate'));document.title='قضية — محكمة الشلة';});
 
-  $('payDone').addEventListener('click',async function(){
-    if(!PENDING)return;
-    var tx=($('payTx')?$('payTx').value:'').trim();
-    if(tx.length>40)tx=tx.slice(0,40);
-    var btn=this;btn.disabled=true;$('payMsg').textContent='بنتحقق ونفتح القضية…';
+  async function createCase(tx){
     var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    var payload={id:id,accused:PENDING.name,creator_name:PENDING.me,charge:PENDING.ch,penalty:null,token:getAnon()||null,ref_code:REF,txref:tx||null,payment_claimed:false,payment_verified:false,status:'live',room_id:(ROOM&&ROOM.data?ROOM.data.id:null),accused_name:PENDING.name,closes_at:new Date(Date.now()+3600*1000).toISOString()};
     try{
-      var payload={id:id,accused:PENDING.name,creator_name:PENDING.me,charge:PENDING.ch,penalty:null,token:getAnon()||null,ref_code:REF,txref:tx,payment_claimed:true,payment_verified:true,status:'live',room_id:(ROOM&&ROOM.data?ROOM.data.id:null),accused_name:PENDING.name,closes_at:new Date(Date.now()+3600*1000).toISOString()};
       var r=await fetch(SB+'/rest/v1/cases',{method:'POST',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify(payload)});
       if(!r.ok){
         var et=await r.text();
-        if(/creator_name|room_id|accused_name|column/i.test(et)){
-          delete payload.creator_name;delete payload.room_id;delete payload.accused_name;delete payload.closes_at;
+        if(/creator_name|room_id|accused_name|closes_at|txref|column/i.test(et)){
+          delete payload.creator_name;delete payload.room_id;delete payload.accused_name;delete payload.closes_at;delete payload.txref;
           r=await fetch(SB+'/rest/v1/cases',{method:'POST',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify(payload)});
-          if(r.ok){if(PENDING.wa)sessionStorage.setItem('sb_wa_'+id,PENDING.wa);sessionStorage.removeItem('sb_ref');sessionStorage.removeItem('sb_draft');location.href=base+'?c='+id;return;}
-          et=await r.text();
-        }
-        throw new Error(et);
+          if(!r.ok)throw new Error(await r.text());
+        } else throw new Error(et);
       }
-      notifyBoda(id,tx);
+      notifyBoda(id,tx||'');
       if(PENDING.wa)sessionStorage.setItem('sb_wa_'+id,PENDING.wa);
       sessionStorage.removeItem('sb_ref');
       sessionStorage.removeItem('sb_draft');
       location.href=base+'?c='+id;
-    }catch(e){btn.disabled=false;$('payMsg').textContent='مش عارفين نفتح القضية دلوقتي. جرّب تاني.';}
+    }catch(e){
+      var m=document.getElementById('formMsg');
+      if(m)m.textContent='مش عارفين نفتح القضية دلوقتي. جرّب تاني.';
+      var pm=document.getElementById('payMsg');
+      if(pm)pm.textContent='مش عارفين نفتح القضية دلوقتي. جرّب تاني.';
+    }
+  }
+
+  var SUPPORT=false;
+  $('payDone').addEventListener('click',async function(){
+    var tx=($('payTx')?$('payTx').value:'').trim();
+    if(tx.length>40)tx=tx.slice(0,40);
+    var btn=this;
+    if(SUPPORT&&CASE){
+      btn.disabled=true;$('payMsg').textContent='بنشكرك…';
+      notifyBoda(CASE.id,tx||'دعم');
+      setTimeout(function(){hide($('viewPay'));show($('viewCase'));btn.disabled=false;$('payMsg').textContent='';window.scrollTo(0,0);},900);
+      return;
+    }
+    btn.disabled=true;$('payMsg').textContent='بنجهّز…';
+    await createCase(tx);
   });
 
   function notifyBoda(id,tx){
@@ -768,6 +791,18 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
     }catch(e){return {guilty:0,innocent:0,lawyer:0};}
   }
 
+  function verdictWhy(c,total){
+    var who=(CASE.creator_name||'حد')+' ضد '+CASE.accused;
+    var head='المحكمة سمعت '+ar(total)+' صوت من الشلة في «'+CASE.charge+'» ('+who+').';
+    var body='';
+    if(CASE.status==='settled')body='المتهم دفع الصلح قبل ما الحكم يطلع، فالقضية اتقفلت من غير حكم.';
+    else if(CASE.status==='done')body='الحكم اتنفذ خلاص.';
+    else if(c.guilty>c.innocent)body='أغلبية '+ar(c.guilty)+' قالوا مذنب، و'+ar(c.innocent)+' قالوا بريء'+(c.lawyer?('، و'+ar(c.lawyer)+' طلبوا محامي'):'')+'. المحكمة قررت الإدانة.';
+    else if(c.innocent>c.guilty)body='أغلبية '+ar(c.innocent)+' قالوا بريء، و'+ar(c.guilty)+' قالوا مذنب. المحكمة شافت إن التهمة مش ثابتة.';
+    else body='الأصوات متعادلة ('+ar(c.guilty)+' مذنب / '+ar(c.innocent)+' بريء)، والمحكمة مش هتحكم على تعادل.';
+    return head+' '+body;
+  }
+
   function paint(c,mine){
     var total=c.guilty+c.innocent+c.lawyer;
     var word='تأجيل',line='';
@@ -785,6 +820,7 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
     else if(c.innocent>c.guilty){word='بريء';}
     else if(c.guilty>0&&c.innocent>0&&c.guilty===c.innocent){word='تأجيل';}
     else{word='محتاج صوت واحد كمان';}
+    if($('verdictWhy')){$('verdictWhy').hidden=early;$('verdictWhy').textContent=early?'':verdictWhy(c,total);}
     $('vword').textContent=word;
     $('vword').style.fontSize=(word.length>10?'24px':(word.length>6?'32px':'44px'));
     $('cardVerdict').textContent=early?'مستنيين الشلة':word;
@@ -802,6 +838,7 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
     var lb=$('lawBox');if(lb){lb.hidden=(word!=='تأجيل للدفاع');}
     if($('btnDone'))$('btnDone').hidden=!(word==='مذنب'&&!early&&CASE.status!=='done');
     if($('btnYourTurn'))$('btnYourTurn').hidden=early;
+    if($('btnSupport'))$('btnSupport').hidden=early;
     var pb=$('penBox');
     if(word==='مذنب'&&!early){pb.hidden=false;penOptions();}
     else{pb.hidden=true;}
@@ -817,6 +854,7 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
     if(POLL){clearInterval(POLL);POLL=null;}
     $('voteBox').style.display='none';
     $('verdictBox').classList.add('on');
+    var sc=$('shareCard'); if(sc&&!sc.classList.contains('seal-drop')){sc.classList.add('seal-drop');}
   }
 
   document.querySelectorAll('[data-vote]').forEach(function(b){
@@ -1125,6 +1163,24 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
     on('btnDone','click',async function(){
       if(!CASE)return;var b=this;b.disabled=true;
       try{var r=await rpc('mark_done',{p_case:CASE.id});if(!r.ok)throw new Error('x');location.reload();}catch(e){b.disabled=false;}
+    });
+    W(function(){
+      var b=document.getElementById('btnBack');
+      if(!b)return;
+      var q=new URLSearchParams(location.search);
+      var home=!q.get('c')&&!q.get('room')&&!q.get('records')&&!q.get('admin')&&!q.get('stats');
+      b.hidden=home;
+      b.addEventListener('click',function(){ if(history.length>1)history.back(); else location.href=base; });
+    });
+    on('btnSupport','click',function(){
+      if(!CASE)return;
+      SUPPORT=true;
+      hide($('viewCase'));show($('viewPay'));
+      if($('payRef'))$('payRef').textContent=CASE.ref_code||'—';
+      if($('payRef2'))$('payRef2').textContent=CASE.ref_code||'—';
+      if($('payState'))$('payState').textContent='دعم اختياري';
+      if($('payMsg'))$('payMsg').textContent='';
+      document.title='ادعم المحكمة — محكمة الشلة';window.scrollTo(0,0);
     });
     on('btnSettle','click',async function(){
       if(!CASE)return;
