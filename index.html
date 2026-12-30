@@ -714,6 +714,29 @@ document.addEventListener('pointerdown',function once(){
 try{if(localStorage.getItem('sb_mute')==='1')MUTED=true;}catch(e){}
 paintMute();
 
+/* ---------- navigation ---------- */
+var BACKMAP={vPay:'vCreate',vCode:'vHome',vCase:'vHome',vVerdict:'vCase',vRoom:'vHome',vDefend:'vCase',vReport:'vCase',vAdmin:'vHome'};
+function goBack(){
+  var p=BACKMAP[CUR];
+  if(p&&$(p)){go(p);return;}
+  if(history.length>1){try{history.back();return;}catch(e){}}
+  go('vHome');
+}
+if($('btnGoneNew'))$('btnGoneNew').onclick=function(){location.href=base;};
+if($('btnCloseCase'))$('btnCloseCase').onclick=async function(){
+  if(!CASE)return;
+  try{await Data.closeCase(CASE.id);}catch(e){}
+  CASE.closes_at=new Date(nowMs()-1000).toISOString();
+  showVerdict();
+};
+if($('navBack'))$('navBack').onclick=function(){goBack();};
+if($('navHome'))$('navHome').onclick=function(){
+  try{sessionStorage.removeItem('sb_form');}catch(e){}
+  go('vHome'); loadHome();
+  try{history.replaceState({v:'vHome'},'');}catch(e){}
+};
+window.addEventListener('popstate',function(e){ var v=(e.state&&e.state.v)||'vHome'; go(v,true); });
+
 /* ---------- motion helpers ---------- */
 function easeOut(p){return 1-Math.pow(1-p,3);}
 function easeBack(p){var c=1.7;return 1+ (c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2);}
@@ -931,16 +954,6 @@ async function loadHome(){
     if(c&&c.id){
       $('homeCaseTxt').textContent=(c.creator_name||'حد')+' ضد '+c.accused;
       $('homeCaseBtn').onclick=function(){location.href=base+'?c='+encodeURIComponent(c.id);};
-  if($('btnGoneNew'))$('btnGoneNew').onclick=function(){location.href=base;};
-  if($('btnCloseCase'))$('btnCloseCase').onclick=async function(){
-    if(!CASE)return;
-    try{await Data.closeCase(CASE.id);}catch(e){}
-    CASE.closes_at=new Date(nowMs()-1000).toISOString();
-    showVerdict();
-  };
-  if($('navBack'))$('navBack').onclick=function(){ if(history.length>1)history.back(); else go('vHome'); };
-  if($('navHome'))$('navHome').onclick=function(){ location.href=base; };
-  window.addEventListener('popstate',function(e){ var v=(e.state&&e.state.v)||'vHome'; go(v,true); });
       $('homeCase').hidden=false;
     }else{$('homeCase').hidden=true;}
   }catch(e){$('homeCase').hidden=true;}
