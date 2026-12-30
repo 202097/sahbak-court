@@ -161,8 +161,14 @@ h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;colo
 @keyframes stampSlam{0%{opacity:0;transform:translateY(-140px) scale(1.7) rotate(-22deg)}62%{opacity:1;transform:translateY(7px) scale(1.05) rotate(-5deg)}82%{transform:translateY(-4px) scale(.99) rotate(-10deg)}100%{opacity:1;transform:rotate(-8deg)}}
 .cardbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .cbtndark{transition:transform .12s ease,background .15s ease;background:#141312;color:#f7f0df;border:1px solid #2a2c2f;border-radius:12px;height:50px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--sans);font-size:13.5px;font-weight:700;cursor:pointer}
-.env{position:relative;height:86px;border:0;padding:0;cursor:pointer;background:transparent}
-.env .envbody{position:absolute;inset:0;background:linear-gradient(180deg,#f4ecd9,#e6dcc4);border-radius:9px;border:1px solid #cdc0a4;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:transform .25s ease}
+.env{position:relative;height:clamp(88px,26vw,104px);border:0;padding:0;cursor:pointer;background:transparent;transform:rotate(-2.5deg);transition:transform .2s ease}
+.env:nth-child(2){transform:rotate(0deg)}
+.env:nth-child(3){transform:rotate(2.5deg)}
+.env:active{transform:scale(.97)}
+.env .envslip{position:absolute;left:7px;right:7px;top:24px;bottom:7px;background:#fffdf5;border-radius:5px;box-shadow:0 -3px 10px rgba(0,0,0,.28);transform:translateY(26px);opacity:0;transition:transform .38s cubic-bezier(.2,.9,.3,1) .12s,opacity .3s ease .12s;font-family:var(--kufi);font-size:clamp(9.5px,2.7vw,11px);line-height:1.35;color:#141312;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px;z-index:2}
+.env.done .envslip{transform:translateY(-4px);opacity:1}
+.env .envbody{position:absolute;inset:0;background:linear-gradient(180deg,#f7f0df,#e8dec6);border-radius:10px;border:1px solid #cdc0a4;box-shadow:0 10px 20px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.55);transition:transform .25s ease;overflow:hidden}
+.env .envbody:after{content:"حكم";position:absolute;left:0;right:0;bottom:7px;text-align:center;font-family:var(--kufi);font-size:9.5px;letter-spacing:.22em;color:#b3a284}
 .env .envbody:before{content:"";position:absolute;left:0;right:0;top:0;height:44px;background:linear-gradient(160deg,#efe5cf,#dfd3b7);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:9px 9px 0 0}
 .env .envseal{position:absolute;left:50%;top:34px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e05a4a,#9c1c14);box-shadow:0 2px 6px rgba(0,0,0,.45);transition:transform .3s ease,opacity .3s ease}
 .env.opening .envseal{transform:scale(1.9) rotate(24deg);opacity:0}
@@ -484,9 +490,9 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <div class="eyebrow" id="pickLabel" style="margin-bottom:6px">المحكمة بتحدد العقوبة</div>
         <canvas id="wheel" width="520" height="520" style="width:230px;height:230px;cursor:pointer;touch-action:manipulation"></canvas>
         <div id="envWrap" hidden style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px auto 0;max-width:330px">
-          <button class="env" data-i="0" aria-label="مظروف ١"><span class="envbody"></span><span class="envseal"></span></button>
-          <button class="env" data-i="1" aria-label="مظروف ٢"><span class="envbody"></span><span class="envseal"></span></button>
-          <button class="env" data-i="2" aria-label="مظروف ٣"><span class="envbody"></span><span class="envseal"></span></button>
+          <button class="env" data-i="0" aria-label="مظروف ١"><span class="envbody"></span><span class="envslip"></span><span class="envseal"></span></button>
+          <button class="env" data-i="1" aria-label="مظروف ٢"><span class="envbody"></span><span class="envslip"></span><span class="envseal"></span></button>
+          <button class="env" data-i="2" aria-label="مظروف ٣"><span class="envbody"></span><span class="envslip"></span><span class="envseal"></span></button>
         </div>
         <div id="wheelRes" style="font-family:var(--kufi);font-size:16px;color:var(--muted);min-height:24px;text-align:center;margin-top:6px">دوس على العجلة</div>
       </div>
@@ -1278,6 +1284,7 @@ function openEnv(i,btn){
   envBusy=true;
   var P=pensNow();
   var pen=P[Math.floor(Math.random()*P.length)];
+  var slip=btn.querySelector('.envslip'); if(slip)slip.textContent=pen;
   btn.classList.add('opening');
   try{blip(420);setTimeout(function(){blip(620);},260);}catch(e){}
   setTimeout(function(){
