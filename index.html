@@ -253,6 +253,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
     <div class="dock">
       <button class="btn b-accent" id="btnNewCase" style="min-height:58px;font-size:17px">ارفع</button>
       <button class="btn b-line b-sm" id="btnRoom" style="min-height:38px;font-size:12px">قاعة الشلة · كود واحد للجروب</button>
+      <button class="btn b-line b-sm" id="btnGroup" style="min-height:38px;font-size:12px">محكمة الشلة · السجل</button>
     </div>
   </section>
 
@@ -312,6 +313,25 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
     <div class="dock">
       <div class="hint">الدفع خطوة واحدة · القضية بتفتح على طول</div>
       <button class="btn b-accent" id="submitBtn">ارفع</button>
+    </div>
+  </section>
+
+  <!-- ============ S2b group court ============ -->
+  <section class="view" id="vGroup">
+    <div class="body tight">
+      <div class="eyebrow">محكمة الشلة · السجل</div>
+      <h1 style="font-size:31px;margin-bottom:4px">السجل</h1>
+      <p class="small" style="color:var(--muted);margin-bottom:12px">كل قضايا الشلة وأحكامها في مكان واحد. اللينك ثابت — أي قضية جديدة بتتضاف هنا لوحدها.</p>
+      <div class="panel">
+        <div class="prow"><span>لينك المحكمة</span><b id="grpCode" style="letter-spacing:.14em;direction:ltr">—</b></div>
+      </div>
+      <div id="grpList" style="margin-top:12px"></div>
+      <p class="small" id="grpEmpty" hidden style="color:var(--muted);text-align:center;padding:26px 0">لسه مفيش قضايا في المحكمة دي.</p>
+    </div>
+    <div class="dock">
+      <button class="btn b-accent" id="grpNew">قضية</button>
+      <button class="btn b-line b-sm" id="grpShare">شارك</button>
+      <button class="btn b-line b-sm" id="grpHome">الرئيسية</button>
     </div>
   </section>
 
@@ -810,7 +830,7 @@ try{if(localStorage.getItem('sb_mute')==='1')MUTED=true;}catch(e){}
 paintMute();
 
 /* ---------- navigation ---------- */
-var BACKMAP={vPay:'vCreate',vCode:'vHome',vCase:'vHome',vVerdict:'vCase',vRoom:'vHome',vDefend:'vCase',vReport:'vCase',vAdmin:'vHome'};
+var BACKMAP={vGroup:'vHome',vPay:'vCreate',vCode:'vHome',vCase:'vHome',vVerdict:'vCase',vRoom:'vHome',vDefend:'vCase',vReport:'vCase',vAdmin:'vHome'};
 function goBack(){
   var p=BACKMAP[CUR];
   if(p&&$(p)){go(p);return;}
@@ -863,6 +883,8 @@ function dropStamp(){
 
 /* ---------- data layer ---------- */
 function newRef(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='';for(var i=0;i<6;i++)o+=A.charAt(Math.floor(Math.random()*A.length));return o;}
+function grpCode(){var g=store('sb_group');if(!g){g='SH'+newRef().slice(0,4);store('sb_group',g);}return g;}
+function grpLink(){return base+'/c/'+grpCode();}
 function devId(){var d=store('sb_dev');if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);store('sb_dev',d);}return d;}
 var DEV=devId();
 
@@ -876,6 +898,10 @@ var Data=(function(){
   return {
     getCase:async function(id){var r=await j('cases?id=eq.'+encodeURIComponent(id)+'&select=*');return r&&r[0];},
     getCaseByRef:async function(ref){var r=await j('cases?ref_code=eq.'+encodeURIComponent(ref)+'&select=*');return r&&r[0];},
+    groupCases:async function(code){
+      try{return await j('cases?group_code=eq.'+encodeURIComponent(code)+'&select=id,num,accused,creator_name,charge,closes_at,status,penalty,created_at&order=created_at.desc&limit=60')||[];}
+      catch(e){return [];}
+    },
     latestLive:async function(){try{var r=await j('cases?status=eq.live&select=id,accused,creator_name,charge,created_at&order=created_at.desc&limit=1');return r&&r[0];}catch(e){return null;}},
     createCase:async function(p){
       var body=Object.assign({},p);
@@ -890,7 +916,7 @@ var Data=(function(){
       }catch(e){
         var m=String(e.message||'');
         if(/column|schema/i.test(m)){
-          delete body.happened_at;delete body.place;delete body.witness;
+          delete body.happened_at;delete body.place;delete body.witness;delete body.group_code;
           return (await post(body))||true;
         }
         throw e;
@@ -997,7 +1023,7 @@ function mockData(){
 var st=document.createElement('style');
 st.textContent='@keyframes slideIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}';
 document.head.appendChild(st);
-var VIEWS=['vHome','vCreate','vPay','vCode','vCase','vVerdict','vRoom','vDefend','vRecord','vReport','vAdmin'];
+var VIEWS=['vHome','vGroup','vCreate','vPay','vCode','vCase','vVerdict','vRoom','vDefend','vRecord','vReport','vAdmin'];
 var CUR='vHome', HIST_INIT=false;
 function go(id,noPush){
   VIEWS.forEach(function(v){var el=$(v);if(el){el.classList.remove('on');el.hidden=true;}});
@@ -1066,6 +1092,7 @@ $('btnNewCase').addEventListener('click',function(){openCreate();});
 $('btnNewCase2').addEventListener('click',function(){openCreate();});
 $('btnHome2').addEventListener('click',function(){go('vHome');loadHome();});
 $('btnRoom').addEventListener('click',function(){startRoom();});
+$('btnGroup').addEventListener('click',function(){go('vGroup');loadGroup();});
 
 /* ---------- S2 create ---------- */
 function openCreate(){
@@ -1315,6 +1342,7 @@ $('payDone').addEventListener('click',async function(){
   if(PENDING.where)payload.place=PENDING.where;
   if(PENDING.witness)payload.witness=PENDING.witness;
   if(PENDING.brand)payload.penalty_brand=PENDING.brand;
+  try{payload.group_code=grpCode();}catch(e){}
   if(ROOM&&ROOM.id)payload.room_id=ROOM.id;
   try{
     var saved=await Data.createCase(payload);
@@ -1334,6 +1362,52 @@ $('payDone').addEventListener('click',async function(){
 function notify(title,msg){
   try{fetch(NT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title,message:msg,click:base+'?admin=1',priority:4,tags:['scales']})}).catch(function(){});}catch(e){}
 }
+
+/* ---------- S2b group court ---------- */
+async function loadGroup(code){
+  code=code||grpCode();
+  $('grpCode').textContent=code;
+  var rows=[]; try{rows=await Data.groupCases(code);}catch(e){}
+  var L=$('grpList'); L.innerHTML='';
+  $('grpEmpty').hidden=!!(rows&&rows.length);
+  (rows||[]).forEach(function(c){
+    var d=document.createElement('div');
+    d.className='panel'; d.style.margin='0 0 10px'; d.style.cursor='pointer';
+    var head=document.createElement('div');
+    head.style.cssText='display:flex;justify-content:space-between;align-items:baseline;gap:8px';
+    var t1=document.createElement('span');
+    t1.style.cssText='font-size:15px;font-weight:700;color:var(--ivory)';
+    t1.textContent=(c.creator_name||'حد')+' ضد '+(c.accused||'—');
+    var t2=document.createElement('b');
+    var live=(c.status==='live');
+    t2.style.cssText='font-size:11.5px;color:'+(live?'#d4a024':'#9a948a');
+    t2.textContent=live?'قيد النظر':'مقفول';
+    head.appendChild(t1); head.appendChild(t2); d.appendChild(head);
+    var ch=document.createElement('div');
+    ch.style.cssText='font-size:13px;color:var(--muted);line-height:1.7;margin-top:4px';
+    ch.textContent=c.charge||'';
+    d.appendChild(ch);
+    if(c.penalty){
+      var pen=document.createElement('div');
+      pen.style.cssText='margin-top:6px;font-size:12.5px;color:#d4a024';
+      pen.textContent='العقوبة: '+c.penalty;
+      d.appendChild(pen);
+    }
+    var meta=document.createElement('div');
+    meta.style.cssText='margin-top:6px;font-size:11.5px;color:#6f6a62';
+    meta.textContent=(whenStr(c.created_at)||'')+' · قضية رقم '+caseNo(c);
+    d.appendChild(meta);
+    d.onclick=function(){location.href=base+'?c='+encodeURIComponent(c.id);};
+    L.appendChild(d);
+  });
+}
+if($('grpNew'))$('grpNew').onclick=function(){go('vCreate');};
+if($('grpHome'))$('grpHome').onclick=function(){go('vHome');loadHome();};
+if($('grpShare'))$('grpShare').onclick=function(){
+  var u=grpLink(), msg='⚖️ محكمة الشلة\nكل قضايا الشلة وأحكامها: '+u;
+  if(navigator.share){navigator.share({text:msg}).catch(function(){});return;}
+  if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){toast('اتنسخ اللينك');},function(){toast(u);});}else toast(u);
+};
 
 /* ---------- S3b code ---------- */
 function waMsg(c){
@@ -2268,6 +2342,9 @@ function hideSplash(){
   if(demo){hideSplash();runDemo(demo);return;}
   if(admin!==null&&admin!==undefined&&admin!==''){hideSplash();startAdmin(admin);return;}
   if(room){hideSplash();startRoom(room);return;}
+  var gm=(location.pathname||'').match(/\/c\/([A-Za-z0-9_-]{3,16})\/?$/);
+  var gcode=Q.get('g')||(gm&&gm[1]);
+  if(gcode){try{store('sb_group',gcode);}catch(e){} hideSplash(); go('vGroup'); loadGroup(gcode); return;}
   if(cid){hideSplash();startCase(cid);return;}
   go('vHome'); loadHome();
   setTimeout(hideSplash,1100);
