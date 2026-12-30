@@ -45,8 +45,9 @@ body{font-family:var(--sans);color:var(--text);display:flex;justify-content:cent
 .view.on{display:flex}
 .body{flex:1 1 auto;padding:20px 18px 18px;display:flex;flex-direction:column;min-width:0}
 .body.tight{padding-top:14px}
-#vCreate .body,#vPay .body,#vCase .body,#vDefend .body,#vReport .body,#vRoom .body{padding-bottom:140px}
+#vCreate .body,#vCase .body,#vDefend .body,#vReport .body,#vRoom .body{padding-bottom:140px}
 #vVerdict .body{padding-bottom:310px}
+#vPay .body{padding-bottom:260px}
 .dock{flex:0 0 auto;position:sticky;bottom:0;background:#17181a;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:10px;z-index:30;backdrop-filter:blur(10px)}
 .dock .hint{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.6}
 /* type */
@@ -317,24 +318,25 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <p id="payNote" style="font-size:12.5px;line-height:1.8;color:#5d5749;margin:0">المحضر مش بيشتغل ببلاش.</p>
         <div style="margin-top:12px;border-top:1px dashed #b9ad93;padding:10px 0 14px;font-size:12px;color:#5d5749">
           <div style="display:flex;justify-content:space-between;padding:3px 0"><span>التصريح</span><b id="payRef2" style="color:#141312">—</b></div>
-          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>التصريح</span><b style="color:#141312">٢٤ ساعة من الدفع</b></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>صلاحية التصريح</span><b style="color:#141312">٢٤ ساعة من الدفع</b></div>
           <div style="display:flex;justify-content:space-between;padding:3px 0"><span>الوسيلة</span><b style="color:#141312">فودافون كاش / إنستاباي</b></div>
         </div>
         <div style="position:absolute;left:12px;bottom:2px;border:2px dashed #c81e1e;color:#c81e1e;border-radius:7px;padding:3px 8px;font-family:var(--naskh);font-weight:700;font-size:11px;transform:rotate(-7deg);opacity:.7">محضر</div>
-      </div>
-      <div class="panel" style="margin-top:6px">
-        <div class="prow"><span>كود القضية</span><b id="payRef" style="letter-spacing:.16em;direction:ltr">—</b></div>
-        <div class="prow"><span id="payWhat">قضية فردية</span><b id="payAmount2">١ جنيه</b></div>
-        <div class="prow"><span>الوسيلة</span><b>إنستاباي / فودافون كاش</b></div>
-        <div class="prow"><span>الحالة</span><b id="payState">مستنيين التحويل</b></div>
       </div>
       <div style="margin-top:16px">
         <button class="btn b-ivory b-sm" id="btnShowNum">اعرض رقم التحويل</button>
         <div id="payNumWrap" hidden style="margin-top:12px;text-align:center">
           <div id="payNum" style="display:inline-block;border:2.5px solid var(--accent);color:var(--accent);border-radius:12px;padding:14px 24px;transform:rotate(-4deg);font-weight:800;font-size:23px;letter-spacing:.1em;direction:ltr;pointer-events:none;user-select:none;-webkit-text-fill-color:var(--accent)">0109 984 3922</div>
           <div style="margin-top:10px;font-size:12px;color:var(--muted)">فودافون كاش أو إنستاباي على نفس الرقم</div>
-          <button class="btn b-line b-sm" id="btnCopyNum" style="margin-top:10px;min-height:44px">انسخ الرقم</button>
+          <button class="btn b-accent" id="btnCopyNum" style="margin-top:12px;min-height:52px;font-size:15px">انسخ الرقم</button>
+          <div style="margin-top:6px;font-size:11px;color:var(--muted)">انسخه وافتح فودافون كاش أو إنستاباي وحوّل ١ جنيه</div>
         </div>
+      </div>
+      <div class="panel" style="margin-top:6px">
+        <div class="prow"><span>كود القضية</span><b id="payRef" style="letter-spacing:.16em;direction:ltr">—</b></div>
+        <div class="prow"><span id="payWhat">قضية فردية</span><b id="payAmount2">١ جنيه</b></div>
+        <div class="prow"><span>الوسيلة</span><b>إنستاباي / فودافون كاش</b></div>
+        <div class="prow"><span>الحالة</span><b id="payState">مستنيين التحويل</b></div>
       </div>
       <div class="fld" style="margin-top:16px">
         <label class="lbl" for="payTx">رقم العملية <span style="color:#5f5c58">· اختياري</span></label>
@@ -1146,6 +1148,14 @@ $('payDone').addEventListener('click',async function(){
       $('permitReceipt').hidden=false;
       $('rcClose').onclick=function(){$('permitReceipt').hidden=true;};
     }catch(e){}
+    if(cid){
+      try{
+        var fresh=await Data.getCase(cid);
+        if(fresh&&fresh.id){CASE=fresh;CASE.payment_verified=true;
+          $('rcCase').textContent=caseNo(fresh);
+        }
+      }catch(e){}
+    }
     if(cid){try{CASE=await Data.getCase(cid);CASE.payment_verified=true;}catch(e){}}
     showVerdict(); return;
   }
