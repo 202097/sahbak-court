@@ -105,7 +105,7 @@ h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;colo
 .legend{display:flex;justify-content:center;gap:10px;font-size:12px;color:var(--muted);margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
 .legend b{color:var(--ivory)}
-.cstamp.pending{border-color:#9a948a;color:#9a948a;opacity:.8;text-shadow:none}
+.cstamp.pending,.vcard .cstamp.pending{border-color:#9a948a;color:#9a948a;background:rgba(154,148,138,.06);opacity:.85;text-shadow:none}
 /* seal + verdict */
 .stage{position:relative;display:flex;flex-direction:column;align-items:center;padding:8px 0 0}
 .judge{width:88px;height:94px;margin-bottom:-4px;opacity:.95}
@@ -1782,8 +1782,9 @@ function showVerdict(){
   }catch(e){}
   try{
     var vb=document.querySelector('#vVerdict .body');
-    if(vb)vb.style.paddingBottom=(stage==='card')?'250px':(stage==='pay'?'170px':'150px');
-    if($('btnReceipt'))$('btnReceipt').style.display=(stage==='card'&&(CASE.receipt_url||CASE.payment_claimed))?'none':'';
+    if(vb)vb.style.paddingBottom=(stage==='card'||stage==='pending')?'250px':(stage==='pay'?'170px':'150px');
+    if($('btnReceipt'))$('btnReceipt').style.display=((stage==='card'&&(CASE.receipt_url||CASE.payment_claimed))||stage==='pending')?'none':'';
+    if($('btnExecuted'))$('btnExecuted').style.display=(stage==='pending')?'none':'';
   }catch(e){}
   if($('btnDownload'))$('btnDownload').disabled=(stage!=='card');
   if($('btnShareCard'))$('btnShareCard').disabled=(stage!=='card');
