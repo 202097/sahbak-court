@@ -86,7 +86,7 @@ h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;colo
 #caseTimer.urgent{color:#ff2d1f;text-shadow:0 0 16px rgba(255,45,31,.55),0 0 32px rgba(255,45,31,.25)}
 @keyframes clockPulse{0%,100%{transform:scale(1);opacity:.88}50%{transform:scale(1.07);opacity:1}}
 /* charge */
-.charge{overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line);border-right:3px solid var(--accent);border-radius:var(--r);padding:18px;font-family:var(--naskh);font-size:20px;line-height:1.7;color:var(--ivory);margin:16px 0}
+.charge{overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line);border-right:3px solid var(--accent);border-radius:var(--r);padding:18px;font-family:var(--naskh);font-size:24px;line-height:1.7;color:var(--ivory);margin:16px 0}
 .charge .q{color:var(--accent);font-size:24px;line-height:0}
 .meta3{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:-6px}
 .meta3 span{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
@@ -406,15 +406,15 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <h2 id="caseVs" style="font-size:30px;margin-bottom:2px">— <span class="ac" style="font-size:20px">ضد</span> —</h2>
       <div class="charge"><span class="q">«</span><span id="chargeText">—</span><span class="q">»</span></div>
       <div class="meta3" id="caseMeta"></div>
-      <div class="panel" style="margin-top:16px">
-        <div class="prow"><span>رقم القضية</span><b id="caseNo">—</b></div>
+      <div class="tbar" id="caseBar" style="margin-top:14px"><i class="g" id="caseBarG" style="width:0"></i><i class="i" id="caseBarI" style="width:0"></i></div>
+      <div class="legend" id="caseLegend"><span>مذنب <b id="lgG">٠</b></span><span>بريء <b id="lgI">٠</b></span></div>
+      <div class="panel" style="margin-top:14px">
         <div class="prow"><span>الجلسة</span><b id="caseTimer">—</b></div>
+        <p class="small" id="noVotesLine" hidden style="margin:6px 0 2px;color:var(--muted);font-size:11.5px">لسه الجلسة شغالة — مستنيين أصوات الشلة.</p>
         <div class="prow"><span>المحلفين</span><b id="caseCount">٠ صوّتوا</b></div>
+        <div class="prow"><span>رقم القضية</span><b id="caseNo">—</b></div>
         <div class="prow" id="payRow" hidden><span>الدفع</span><b style="color:var(--ac)">قيد المراجعة اليدوية</b></div>
       </div>
-      <div class="tbar" id="caseBar"><i class="g" id="caseBarG" style="width:0"></i><i class="i" id="caseBarI" style="width:0"></i></div>
-      <div class="legend" id="caseLegend"><span>مذنب <b id="lgG">٠</b></span><span>بريء <b id="lgI">٠</b></span></div>
-      <p class="small" id="noVotesLine" hidden style="margin-top:10px;color:var(--muted)">لسه الجلسة شغالة — مستنيين أصوات الشلة.</p>
       <div id="juryWrap" hidden style="margin-top:16px">
         <div class="lbl">اللي حكموا</div>
         <div class="avatars" id="avatars"></div>
