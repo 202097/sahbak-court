@@ -9,22 +9,25 @@ module.exports = async (req, res) => {
 
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-  const text = ((body && body.text) || '').toString()
-    .replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
-  if (!text) { res.status(400).json({ ok: false, reason: 'empty' }); return; }
-
   const key = process.env.GEMINI_KEY;
-  if (!key) { res.status(200).json({ ok: false, text, reason: 'no_key_in_env' }); return; }
 
   if (body && body.list) {
+    if (!key) { res.status(200).json({ ok: false, reason: 'no_key_in_env' }); return; }
     try {
       const lr = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + key);
       const lj = await lr.json();
-      const names = (lj.models || []).map(m => m.name).filter(n => /generateContent/.test((lj.models || []).find(x => x.name === n).supportedGenerationMethods || []));
+      const names = (lj.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0)
+        .map(m => m.name);
       res.status(200).json({ ok: true, models: names.slice(0, 40) });
     } catch (e) { res.status(200).json({ ok: false, reason: 'list_failed' }); }
     return;
   }
+
+  const text = ((body && body.text) || '').toString()
+    .replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+  if (!text) { res.status(400).json({ ok: false, reason: 'empty' }); return; }
+  if (!key) { res.status(200).json({ ok: false, text, reason: 'no_key_in_env' }); return; }
 
   const prompt = 'انت كاتب محضر في "محكمة الصحاب" بين أصحاب في مصر. حوّل الجملة دي لتهمة قضائية مضحكة بأسلوب قاضي مصري ساخر: سطر واحد، أقصى حاجة ٨٥ حرف، من غير علامات تنصيص ومن غير إيموجي ومن غير أي شرح. الجملة: ' + text;
   const reasons = [];
