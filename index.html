@@ -173,6 +173,10 @@ h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;colo
 .env .envseal{position:absolute;left:50%;top:34px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e05a4a,#9c1c14);box-shadow:0 2px 6px rgba(0,0,0,.45);transition:transform .3s ease,opacity .3s ease}
 .env.opening .envseal{transform:scale(1.9) rotate(24deg);opacity:0}
 .env.opening .envbody{transform:translateY(-6px) rotate(-2deg)}
+.env.done .envseal{top:auto;bottom:5px;width:26px;height:26px;margin-left:-13px;background:none;box-shadow:none;opacity:1;transform:none}
+.env.done .envseal:before,.env.done .envseal:after{content:"";position:absolute;top:0;width:13px;height:26px;background:radial-gradient(circle at 35% 30%,#e05a4a,#9c1c14)}
+.env.done .envseal:before{left:0;border-radius:13px 0 0 13px;transform:rotate(-16deg) translate(-4px,2px);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.env.done .envseal:after{right:0;border-radius:0 13px 13px 0;transform:rotate(14deg) translate(4px,3px);box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .env.done .envbody{background:linear-gradient(180deg,#fff8e7,#efe3c9)}
 .env[disabled]{opacity:.55}
 .cbtngold{transition:transform .12s ease,background .15s ease;background:rgba(212,160,36,.16);color:#f0cf7a;border:1px solid rgba(212,160,36,.55);border-radius:12px;height:clamp(42px,11vw,50px);display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--sans);font-size:13.5px;font-weight:700;cursor:pointer}
@@ -489,7 +493,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <div id="vwheelWrap" hidden style="text-align:center;margin:6px 0 4px">
         <div class="eyebrow" id="pickLabel" style="margin-bottom:6px">المحكمة بتحدد العقوبة</div>
         <canvas id="wheel" width="520" height="520" style="width:230px;height:230px;cursor:pointer;touch-action:manipulation"></canvas>
-        <div id="envWrap" hidden style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px auto 0;max-width:330px">
+        <div id="envWrap" hidden style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px auto 0;max-width:348px">
           <button class="env" data-i="0" aria-label="مظروف ١"><span class="envbody"></span><span class="envslip"></span><span class="envseal"></span></button>
           <button class="env" data-i="1" aria-label="مظروف ٢"><span class="envbody"></span><span class="envslip"></span><span class="envseal"></span></button>
           <button class="env" data-i="2" aria-label="مظروف ٣"><span class="envbody"></span><span class="envslip"></span><span class="envseal"></span></button>
