@@ -350,6 +350,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <div class="prow"><span>لينك المحكمة</span><b id="grpCode" style="letter-spacing:.14em;direction:ltr">—</b></div>
       </div>
       <div id="grpMonth" hidden style="margin-top:14px"></div>
+      <div id="grpRank" hidden style="margin-top:10px"></div>
       <div id="grpList" style="margin-top:12px"></div>
       <p class="small" id="grpEmpty" hidden style="color:var(--muted);text-align:center;padding:26px 0">لسه مفيش قضايا في المحكمة دي.</p>
     </div>
@@ -468,6 +469,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
     <div class="dock" id="voteDock">
       <div class="hint" id="voteHint">صوتك بيتحسب مع الشلة · النتيجة بتظهر على طول</div>
       <input class="inp" id="voteName" maxlength="20" placeholder="اسمك — بيظهر للشلة" autocomplete="off" style="height:46px;font-size:14px">
+      <button class="btn b-line" id="btnDefence" style="font-size:12.5px">دفاع المتهم</button>
       <div class="two">
         <button class="btn b-accent" id="btnGuilty">مذنب</button>
         <button class="btn b-line" id="btnInnocent">بريء</button>
@@ -890,6 +892,7 @@ function paintExecVideo(stage){
 }
 document.querySelectorAll('.env').forEach(function(b){b.onclick=function(){openEnv(+b.getAttribute('data-i'),b);};});
 if($('btnExecVideo'))$('btnExecVideo').onclick=function(){ if($('execFile'))$('execFile').click(); };
+if($('btnDefence'))$('btnDefence').onclick=askDefence;
 if($('execFile'))$('execFile').onchange=async function(){
   var f=this.files&&this.files[0], inp=this;
   if(!f||!CASE){inp.value='';return;}
@@ -912,6 +915,37 @@ if($('execFile'))$('execFile').onchange=async function(){
   if(btn){btn.disabled=false;btn.textContent=old;}
   inp.value='';
 };
+var DEF_FALL=[
+ 'أنا بريء يا حضرة القاضي، واللي حصل ده سوء تفاهم بيني وبين الصدفة.',
+ 'الحقيقة الوحيدة هنا إن الشلة زهقانة وعايزة تتسلى على حسابي.',
+ 'لو كنت عملت اللي بتقولوا عليه، كنت على الأقل استمتعت بيه.',
+ 'أنا مش متهم، أنا ضحية تسريب كلام من غير سياق.',
+ 'كل اللي في الموضوع إن حد صوّر الموقف قبل ما أفهمه.',
+ 'مش هقول إن الشلة بتكدب، بس الحقيقة عندها ظروف.',
+ 'أنا معترف إني غلطت في حاجة واحدة: إني وثقت فيكم.',
+ 'القاضي العادل يشوف الملف كله، مش الشاشة اللي حد بعتها.'
+];
+function askDefence(){
+  if(!CASE)return;
+  var b=$('btnDefence'); if(!b||b.disabled)return;
+  var old=b.textContent; b.disabled=true; b.textContent='بيدافع…';
+  var w=$('defenceWrap'), t=$('defenceTxt');
+  if(w)w.hidden=false; if(t)t.textContent='…';
+  var done=function(txt){
+    if(t)t.textContent='«'+txt+'»';
+    b.disabled=false; b.textContent=old;
+  };
+  var fallback=function(){ setTimeout(function(){ done(DEF_FALL[Math.floor(Math.random()*DEF_FALL.length)]); },700); };
+  try{
+    var ctl=new AbortController(); setTimeout(function(){try{ctl.abort();}catch(e){}},9000);
+    fetch('/api/defense',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:(CASE.accused||''),charge:(CASE.charge||'')})})
+      .then(function(r){return r.json();})
+      .then(function(j){ if(j&&j.ok&&j.text)done(j.text); else fallback(); })
+      .catch(fallback);
+  }catch(e){ fallback(); }
+}
+
 function ask(msg,onYes){
   var b=$('askBox'); if(!b){ if(window.confirm(msg))onYes(); return; }
   $('askTxt').textContent=msg;
@@ -1561,6 +1595,7 @@ async function loadGroup(code){
   var L=$('grpList'); L.innerHTML='';
   $('grpEmpty').hidden=!!(rows&&rows.length);
   paintMonthCard(rows,vmap);
+  paintRankCard(rows,vmap);
   (rows||[]).forEach(function(c){
     var vs=vmap[c.id]||[], closed=isClosedWith(c,vs), t=tallyOf(vs);
     var d=document.createElement('div');
@@ -1680,6 +1715,34 @@ function paintMonthCard(rows,vmap){
     +'<div style="font-family:var(--kufi);font-weight:700;font-size:19px;color:var(--ivory);margin-top:6px">'+esc(top)+'</div>'
     +'<div style="font-size:13px;color:var(--muted);margin-top:4px">'+ar(byName[top])+' أحكام عليه الشهر ده</div>'
     +(worst?'<div style="font-size:13px;color:#d4a024;margin-top:8px">أقسى عقوبة: '+esc(worst.pen)+'</div>':'')
+    +'</div>';
+}
+
+function paintRankCard(rows,vmap){
+  var box=$('grpRank'); if(!box)return;
+  var by={};
+  (rows||[]).slice().sort(function(a,b){return new Date(a.created_at)-new Date(b.created_at);}).forEach(function(c){
+    var vs=vmap[c.id]||[];
+    if(!isClosedWith(c,vs))return;
+    var k=verdictKindOf(c,vs).kind;
+    if(k!=='guilty'&&k!=='tie')return;
+    var nm=(c.accused||'—').trim();
+    var o=by[nm]||(by[nm]={n:0,pts:0});
+    o.n++; o.pts+=(o.n>1?20:10);
+  });
+  var arr=Object.keys(by).map(function(k){return {name:k,n:by[k].n,pts:by[k].pts};})
+    .sort(function(a,b){return b.pts-a.pts||b.n-a.n;});
+  if(!arr.length){box.hidden=true;box.innerHTML='';return;}
+  var rowsHtml=arr.slice(0,3).map(function(p,i){
+    return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0'+(i?';border-top:1px solid rgba(255,255,255,.07)':'')+'">'
+      +'<span style="font-size:14px;color:var(--ivory);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+ar(i+1)+'. '+esc(p.name)+'</span>'
+      +'<span style="font-size:12.5px;color:#d4a024;white-space:nowrap">'+ar(p.n)+' أحكام · '+ar(p.pts)+' نقطة</span></div>';
+  }).join('');
+  box.hidden=false;
+  box.innerHTML='<div style="border:1px solid rgba(212,160,36,.35);border-radius:16px;padding:14px 16px;background:rgba(255,255,255,.02);text-align:right;direction:rtl">'
+    +'<div style="font-size:11.5px;color:var(--muted);letter-spacing:.08em">ترتيب الشلة · أكتر واحد مجرم</div>'
+    +rowsHtml
+    +'<div style="font-size:11px;color:var(--muted);margin-top:8px">الإدانة = ١٠ نقط · العائد = ٢٠ نقطة</div>'
     +'</div>';
 }
 
