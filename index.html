@@ -2534,6 +2534,11 @@ function runDemo(mode){
     $('voteHint').textContent='صوتك بيتحسب مع الشلة · النتيجة بتظهر على طول';
     return;
   }
+  if(mode==='open'){
+    CASE=c;VOTES=demoVotes(2,1);go('vCase');paintCase();$('voteName').value='سيف';
+    $('voteHint').textContent='صوتك بيتحسب مع الشلة · النتيجة بتظهر على طول';
+    return;
+  }
   if(mode==='voted'){
     CASE=c;VOTES=demoVotes(5,4);MYVOTE='guilty';go('vCase');paintCase();
     $('voteHint').textContent='صوتك اتسجل: مذنب · القضية لسه مفتوحة، والنتيجة بتتحدّث مع كل صوت';
