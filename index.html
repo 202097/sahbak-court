@@ -257,7 +257,10 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
           </div>
         </div>
         <div class="fld">
-          <label class="lbl" for="chargeInp">التهمة</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <label class="lbl" for="chargeInp" style="margin:0">التهمة</label>
+            <button type="button" id="btnDraft" class="btn b-line" style="padding:5px 12px;font-size:11px;min-height:0;width:auto">صياغة</button>
+          </div>
           <textarea class="inp" id="chargeInp" maxlength="90" rows="2" placeholder="اكتب اللي بيعمله…"></textarea>
           <p class="hintline" id="chargeCount" style="text-align:left">٠ / ٩٠</p>
           <div class="chips" id="chargeChips"></div>
@@ -1036,6 +1039,24 @@ function openCreate(){
     box.appendChild(b);
   });
 })();
+var DRAFT_CACHE=[];try{DRAFT_CACHE=JSON.parse(localStorage.getItem('sb_drafts')||'[]')||[];}catch(e){DRAFT_CACHE=[];}
+var DRAFT_LAST=0;
+function draftSave(k,v){try{DRAFT_CACHE=DRAFT_CACHE.filter(function(x){return x.k!==k;});DRAFT_CACHE.unshift({k:k,v:v});DRAFT_CACHE=DRAFT_CACHE.slice(0,50);localStorage.setItem('sb_drafts',JSON.stringify(DRAFT_CACHE));}catch(e){}}
+function draftGet(k){for(var i=0;i<DRAFT_CACHE.length;i++){if(DRAFT_CACHE[i].k===k)return DRAFT_CACHE[i].v;}return null;}
+function applyDraft(v){var el=$('chargeInp');el.value=String(v).slice(0,90);$('chargeCount').textContent=ar(el.value.length)+' / ٩٠';try{blip(620);}catch(e){}}
+if($('btnDraft'))$('btnDraft').addEventListener('click',async function(){
+  var el=$('chargeInp'),t=(el.value||'').replace(/\s+/g,' ').trim();
+  if(!t){el.focus();return;}
+  var hit=draftGet(t); if(hit){applyDraft(hit);return;}
+  if(Date.now()-DRAFT_LAST<6000)return;
+  var b=this,old=b.textContent; b.disabled=true; b.textContent='…';
+  try{
+    var r=await fetch('/api/trial',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
+    var j=await r.json();
+    if(j&&j.ok&&j.text){draftSave(t,j.text);applyDraft(j.text);}
+  }catch(e){}
+  b.disabled=false; b.textContent=old; DRAFT_LAST=Date.now();
+});
 $('chargeInp').addEventListener('input',function(){
   $('chargeCount').textContent=ar(this.value.length)+' / ٩٠';
 });
