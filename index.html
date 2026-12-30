@@ -19,8 +19,8 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#0e0e0f; --surface:#17181a; --surface2:#1d1f22; --line:#2a2c2f;
-  --text:#f2ece1; --muted:#a8a29a; --accent:#c0392b; --ivory:#efe6d6;
+  --bg:#0d0e12; --surface:#15171c; --surface2:#1b1e24; --line:#262a31;
+  --text:#f5efe2; --muted:#a9a49a; --accent:#c81e1e; --gold:#d4a024; --ivory:#f5efe2;
   --kufi:'Noto Kufi Arabic',system-ui,sans-serif;
   --naskh:'Noto Naskh Arabic',serif;
   --sans:'Cairo',system-ui,sans-serif;
@@ -28,8 +28,8 @@
 }
 [hidden]{display:none!important}
 html,body{background:#000;height:100%}
-body{font-family:var(--sans);color:var(--text);display:flex;justify-content:center}
-.app{width:100%;max-width:var(--appw,430px);min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow-x:hidden}
+body{font-family:var(--sans);color:var(--text);display:flex;justify-content:center;background:#07080a}
+.app{width:100%;max-width:var(--appw,430px);min-height:100vh;background:radial-gradient(120% 45% at 50% -8%, rgba(212,160,36,.16) 0%, rgba(13,14,18,0) 62%), var(--bg);display:flex;flex-direction:column;position:relative;overflow-x:hidden}
 /* topbar */
 .top{height:54px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(14,14,15,.92);position:sticky;top:0;z-index:40;backdrop-filter:blur(8px)}
 .mark{font-family:var(--kufi);font-size:13px;font-weight:700;color:var(--ivory);letter-spacing:.02em}
@@ -44,12 +44,13 @@ body{font-family:var(--sans);color:var(--text);display:flex;justify-content:cent
 .body{flex:1 1 auto;padding:20px 18px 18px;display:flex;flex-direction:column;min-width:0}
 .body.tight{padding-top:14px}
 #vCreate .body,#vPay .body,#vCase .body,#vDefend .body,#vReport .body,#vRoom .body{padding-bottom:140px}
-#vVerdict .body{padding-bottom:210px}
+#vVerdict .body{padding-bottom:310px}
 .dock{flex:0 0 auto;position:sticky;bottom:0;background:#17181a;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:10px;z-index:30;backdrop-filter:blur(10px)}
 .dock .hint{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.6}
 /* type */
-.eyebrow{font-family:var(--kufi);font-size:9.5px;letter-spacing:.2em;color:var(--accent);margin-bottom:10px}
+.eyebrow{font-family:var(--kufi);font-size:9.5px;letter-spacing:.2em;color:var(--gold);margin-bottom:10px}
 .eyebrow.iv{color:var(--ivory);opacity:.85}
+.gold{color:var(--gold)}
 h1{font-family:var(--naskh);font-size:38px;line-height:1.2;font-weight:700;color:var(--ivory);margin-bottom:10px}
 h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;color:var(--ivory)}
 .lede{font-size:14.5px;line-height:1.85;color:var(--muted)}
@@ -61,7 +62,7 @@ h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;colo
 .btn{width:100%;min-height:60px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--sans);font-size:17px;font-weight:700;border:1px solid transparent;background:transparent;color:var(--text);cursor:pointer;transition:transform .12s ease,background .15s ease,border-color .15s ease}
 .btn:active{transform:scale(.985)}
 .btn[disabled]{opacity:.45;pointer-events:none}
-.b-accent{background:var(--accent);color:#fff}
+.b-accent{background:var(--gold);color:#161208}
 .b-line{border-color:var(--line);color:var(--text);font-weight:600}
 .b-ivory{border-color:var(--ivory);color:var(--ivory);font-weight:600}
 .b-wa{background:#12241a;border-color:#26492f;color:#d8e8dc;font-weight:600}
@@ -116,6 +117,39 @@ h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;colo
 .recrow{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .recrow:first-child{border-top:0}
 .recrow b{color:var(--ivory);font-weight:600;font-size:13px}
+
+/* ---------- verdict card (cream paper, per reference) ---------- */
+.vcard{position:relative;background:#f7f0df;color:#141312;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.5);margin-top:6px;aspect-ratio:4/5;display:flex;flex-direction:column;animation:cardDrop .42s cubic-bezier(.2,.9,.25,1.05) both}
+.vcard .hazard{height:14px;flex:0 0 auto;background:repeating-linear-gradient(135deg,#d4a024 0 11px,#141312 11px 22px)}
+.vcard .ctop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px 0}
+.vcard .cbadge{background:#141312;color:#fff;font-family:var(--kufi);font-size:11px;font-weight:600;padding:7px 13px;border-radius:999px;white-space:nowrap}
+.vcard .ccourt{text-align:right}
+.vcard .ccourt b{display:block;font-family:var(--kufi);font-size:13.5px;font-weight:700;color:#141312}
+.vcard .ccourt span{display:block;font-family:var(--sans);font-size:10.5px;color:#7d7666;margin-top:3px}
+.vcard .cacc{text-align:center;font-family:var(--kufi);font-size:13px;color:#3a3730;margin-top:20px}
+.vcard .cacc b{font-weight:700;color:#141312;border-bottom:2.5px solid #141312;padding-bottom:2px}
+.vcard .ccharge{font-family:var(--kufi);font-weight:700;font-size:27px;line-height:1.45;text-align:center;padding:14px 18px 4px;color:#141312;flex:1 1 auto;display:flex;align-items:center;justify-content:center}
+.vcard .cstampwrap{text-align:center;padding:16px 0 6px}
+.vcard .cstamp.ok{border-color:#2f7d4f;color:#2f7d4f;background:rgba(47,125,79,.07)}
+.vcard .cstamp{animation:stampSlam .5s cubic-bezier(.2,.8,.3,1) .24s both;display:inline-block;border:3.5px dashed #c0392b;color:#c0392b;font-family:var(--kufi);font-weight:700;font-size:23px;padding:9px 20px;border-radius:10px;transform:rotate(-8deg);letter-spacing:.02em;background:rgba(192,57,43,.05)}
+.vcard .cdiv{border-top:2px dashed #c9bfa6;margin:16px 18px 12px}
+.vcard .cdec{text-align:center;font-family:var(--sans);font-size:11px;color:#8a8375;letter-spacing:.04em}
+.vcard .cline{text-align:center;font-family:var(--kufi);font-weight:700;font-size:18px;line-height:1.6;color:#141312;padding:6px 18px 18px}
+.vcard .cnum{font-family:var(--kufi);font-size:22px;color:#141312}
+.is-exporting .vcard,.is-exporting .cstamp{animation:none!important;opacity:1!important;transform:rotate(-8deg)}
+@keyframes cardDrop{from{opacity:0;transform:translateY(46px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes stampSlam{0%{opacity:0;transform:translateY(-140px) scale(1.7) rotate(-22deg)}62%{opacity:1;transform:translateY(7px) scale(1.05) rotate(-5deg)}82%{transform:translateY(-4px) scale(.99) rotate(-10deg)}100%{opacity:1;transform:rotate(-8deg)}}
+.cardbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.cbtndark{transition:transform .12s ease,background .15s ease;background:#141312;color:#f7f0df;border:1px solid #2a2c2f;border-radius:12px;height:50px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--sans);font-size:13.5px;font-weight:700;cursor:pointer}
+.cbtngold{transition:transform .12s ease,background .15s ease;background:rgba(212,160,36,.16);color:#f0cf7a;border:1px solid rgba(212,160,36,.55);border-radius:12px;height:50px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--sans);font-size:13.5px;font-weight:700;cursor:pointer}
+.chipsrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.rchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:9px 13px;font-family:var(--sans);font-size:12px;cursor:pointer}
+.rchip.on{border-color:var(--ivory);color:var(--ivory);background:#22252a}
+.rchip b{color:var(--ivory);font-weight:600;font-size:11.5px}
+.chipslbl{text-align:center;font-size:11.5px;color:#8f8a80;margin-top:14px}
+@media (hover:hover){.cbtndark:hover{background:#1d1f24}.cbtngold:hover{background:rgba(212,160,36,.26)}.btn:hover{filter:brightness(1.06)}}
+.cbtndark:active,.cbtngold:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
 .flash{position:fixed;inset:0;background:rgba(192,57,43,.20);opacity:0;pointer-events:none;z-index:60}
 /* form */
 .fld{margin-bottom:13px}
@@ -125,17 +159,18 @@ h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;colo
 textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
 .inp:focus{border-color:#3f4348;background:var(--surface2)}
 .inp::placeholder{color:#6d6a65}
-.hintline{font-size:11px;color:#6d6a65;margin-top:6px;line-height:1.6}
-.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.chip{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:11.5px;color:var(--muted);line-height:1.45;background:transparent;font-family:var(--sans);text-align:right;cursor:pointer}
-.chip.on{border-color:var(--accent);color:var(--ivory);background:rgba(192,57,43,.12)}
+.hintline{font-size:11.5px;color:#8f8a80;margin-top:6px;line-height:1.6}
+.chips{display:flex;gap:8px;margin-top:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-ms-overflow-style:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-size:12px;color:var(--muted);line-height:1.45;background:transparent;font-family:var(--sans);text-align:right;cursor:pointer}
+.chip.on{border-color:var(--gold);color:var(--gold);background:rgba(212,160,36,.12)}
 /* code */
 .code{font-family:var(--kufi);font-size:32px;font-weight:700;letter-spacing:.18em;text-align:center;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ivory);direction:ltr}
 .wa{overflow-wrap:anywhere;background:#0f1a12;border:1px solid #23402c;border-radius:var(--r);padding:14px;font-size:13px;line-height:1.85;color:#d8e8dc}
 .wa b{color:#fff}
 /* misc */
-.foot{padding:14px 18px calc(18px + env(safe-area-inset-bottom));font-size:10.5px;color:#5f5c58;text-align:center;line-height:1.8}
-.foot a{color:#8a8580;text-decoration:none;border-bottom:1px dotted #4a4a4a}
+.foot{padding:14px 18px calc(18px + env(safe-area-inset-bottom));font-size:11px;color:#8a857c;text-align:center;line-height:1.8}
+.foot a{color:#b3ad9f;text-decoration:none;border-bottom:1px dotted #4a4a4a}
 .loading{padding:70px 0;text-align:center;font-size:13px;color:var(--muted)}
 .err{border:1px solid var(--accent);border-radius:12px;color:#f0b7b0;padding:14px;font-size:13px;line-height:1.8;margin-top:14px;background:rgba(192,57,43,.08)}
 .toast{position:fixed;bottom:96px;right:50%;transform:translateX(50%) translateY(10px);background:#26282b;color:var(--ivory);font-size:13px;padding:11px 16px;border-radius:11px;opacity:0;transition:opacity .25s,transform .25s;z-index:80;pointer-events:none;border:1px solid #383b3f}
@@ -197,7 +232,8 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
   <section class="view" id="vCreate">
     <div class="body tight">
       <div class="eyebrow">قضية جديدة · ٣٠ ثانية</div>
-      <h1 style="font-size:31px;margin-bottom:16px">مين هتحاكم؟</h1>
+      <h1 style="font-size:31px;margin-bottom:10px">مين هتحاكم؟</h1>
+      <button type="button" id="btnRandom" class="btn b-line b-sm" style="margin-bottom:14px">لفّ قضية عشوائية</button>
       <form id="createForm" novalidate>
         <div class="fld">
           <label class="lbl" for="meInp">اسمك</label>
@@ -258,7 +294,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <button class="btn b-ivory b-sm" id="btnShowNum">اعرض رقم التحويل</button>
         <div id="payNumWrap" hidden style="margin-top:12px;text-align:center">
           <div id="payNum" style="display:inline-block;border:2.5px solid var(--accent);color:var(--accent);border-radius:12px;padding:14px 24px;transform:rotate(-4deg);font-weight:800;font-size:23px;letter-spacing:.1em;direction:ltr;pointer-events:none;user-select:none;-webkit-text-fill-color:var(--accent)">0109 984 3922</div>
-          <div style="margin-top:10px;font-size:12px;color:var(--muted)">إنستاباي: <span dir="ltr" style="color:var(--ivory)">abdelrhman.elziat@instapay</span></div>
+          <div style="margin-top:10px;font-size:12px;color:var(--muted)">فودافون كاش أو إنستاباي على نفس الرقم</div>
           <button class="btn b-line b-sm" id="btnCopyNum" style="margin-top:10px;min-height:44px">انسخ الرقم</button>
         </div>
       </div>
@@ -338,22 +374,36 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
   <!-- ============ S5 verdict ============ -->
   <section class="view" id="vVerdict">
     <div class="body">
-      <div class="stage">
-        <svg class="judge" id="judgeSvg" viewBox="0 0 120 128" aria-hidden="true">
-          <circle cx="60" cy="30" r="12.5"/>
-          <path d="M45 24h30"/>
-          <path d="M46 24l-2-8h32l-2 8"/>
-          <path d="M60 43c-13 1-21 10-23 33h46c-2-23-10-32-23-33Z"/>
-          <path d="M52 44l8 12 8-12"/>
-          <path d="M83 50c6 2 9 7 10 13"/>
-          <path d="M93 63l10-6"/>
-          <path d="M100 51l9 6-4 6-9-6Z"/>
-        </svg>
-        <div class="seal" id="seal">عدل<br>مؤقت</div>
+      <svg class="judge" id="judgeSvg" viewBox="0 0 120 128" aria-hidden="true" style="align-self:center;width:62px;height:66px;margin-bottom:8px">
+        <circle cx="60" cy="30" r="12.5"/>
+        <path d="M45 24h30"/>
+        <path d="M46 24l-2-8h32l-2 8"/>
+        <path d="M60 43c-13 1-21 10-23 33h46c-2-23-10-32-23-33Z"/>
+        <path d="M52 44l8 12 8-12"/>
+        <path d="M83 50c6 2 9 7 10 13"/>
+        <path d="M93 63l10-6"/>
+        <path d="M100 51l9 6-4 6-9-6Z"/>
+      </svg>
+      <div class="vcard" id="vcard">
+        <div class="hazard"></div>
+        <div class="ctop">
+          <div class="ccourt"><b>محكمة الصحاب</b><span>حكم واجب النفاذ في الشلة</span></div>
+          <div class="cbadge" id="cBadge">قضية رقم —</div>
+        </div>
+        <div class="cacc">المتهم: <b id="cAccused">—</b></div>
+        <div class="ccharge" id="cCharge">—</div>
+        <div class="cstampwrap"><div class="cstamp" id="cStamp">مذنب</div></div>
+        <div class="cdiv"></div>
+        <div class="cdec">قرار المحكمة</div>
+        <div class="cline" id="cLine">—</div>
       </div>
-      <div class="verdict" id="verdictWord">—</div>
-      <p class="vwhy" id="verdictWhy"></p>
-      <div class="pen" id="penLine" hidden></div>
+      <div class="cardbtns">
+        <button class="cbtndark" id="btnCardNew">قضية جديدة</button>
+        <button class="cbtngold" id="btnRestamp">إعادة نزول الختم</button>
+      </div>
+      <div class="chipslbl">تفاعل المصوّتين · اضغط لتجربة الإحساس</div>
+      <div class="chipsrow" id="reactChips"></div>
+      <p class="vwhy" id="verdictWhy" style="margin-top:16px"></p>
       <div class="counts"><span>مذنب <b id="vG">٠</b></span><span>بريء <b id="vI">٠</b></span><span id="vState">—</span></div>
       <div class="exec" id="execBox">
         <span id="execLabel">لسه مدفعش</span>
@@ -527,7 +577,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
 var SB='https://wehjuasiqbesrnnvlbjx.supabase.co';
 var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndlaGp1YXNpcWJlc3JubnZsYmp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1OTM2NDMsImV4cCI6MjExNDE2OTY0M30.-bc7hfHgyWZ0LsP2eIqAhrJOZa1fVbXqGEBPWUoxpYg';
 var H={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
-var PAY_DIGITS='01099843922', PAY_IBAN='abdelrhman.elziat@instapay';
+var PAY_DIGITS='01099843922';
 var NT='https://ntfy.sh/sahbak-court-9k2p7q4x1m';
 var CLOSE_H=24;
 var $=function(id){return document.getElementById(id);};
@@ -600,23 +650,15 @@ function countTo(el,to,dur){
   setTimeout(function(){if(el._v===to)el.textContent=ar(to);},d+140);
 }
 function dropStamp(){
-  var s=$('seal'), w=$('verdictWord'), f=$('flash');
-  if(STILL){s.style.transform='rotate(-8deg)';s.style.opacity='1';return;}
-  s.style.transform='translateY(-170px) scale(1.7) rotate(-20deg)'; s.style.opacity='0';
-  setTimeout(function(){s.style.transform='rotate(-8deg)';s.style.opacity='1';},820);
-  raf(460,function(p){
-    var e=easeBack(p);
-    s.style.transform='translateY('+(-170*(1-e))+'px) scale('+(1.7-0.7*e)+') rotate('+(-20+12*e)+'deg)';
-    s.style.opacity=String(Math.min(1,p*2.2));
-  },function(){
-    s.style.transform='rotate(-8deg)'; s.style.opacity='1';
-    f.style.transition='none'; f.style.opacity='.55';
-    requestAnimationFrame(function(){f.style.transition='opacity .5s ease';f.style.opacity='0';});
-    w.style.transform='scale(.94)';
-    raf(220,function(p){w.style.transform='scale('+(0.94+0.06*easeOut(p))+')';});
-    if(navigator.vibrate){try{navigator.vibrate([12,40,26]);}catch(e){}}
-  });
+  var st=$('cStamp'), f=$('flash');
+  if(!st)return;
+  st.style.animation='none'; void st.offsetWidth;
+  if(STILL){st.style.opacity='1';st.style.transform='rotate(-8deg)';return;}
+  st.style.animation='stampSlam .5s cubic-bezier(.2,.8,.3,1) .24s both';
   hammer();
+  if(f){f.style.transition='none';f.style.opacity='.45';
+    requestAnimationFrame(function(){f.style.transition='opacity .5s ease';f.style.opacity='0';});}
+  if(navigator.vibrate){try{navigator.vibrate([12,40,26]);}catch(e){}}
 }
 
 /* ---------- data layer ---------- */
@@ -803,6 +845,22 @@ function openCreate(){
     box.appendChild(b);
   });
 })();
+$('btnRandom').addEventListener('click',function(){
+  var nm=['كريم','هشام','سيف','مروان','زياد','عمر','طارق','يوسف','حسن','نادر'];
+  var ch=CHARGES.slice();
+  var w=['امبارح','الجمعة اللي فاتت','امبارح بالليل','الأسبوع اللي فات','النهاردة الصبح'];
+  var pl=['القعدة','الجيم','الجروب','الشغل','القهوة','السكن'];
+  var pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+  if(!$('meInp').value)$('meInp').value='بودي';
+  $('accusedInp').value=pick(nm);
+  $('chargeInp').value=pick(ch);
+  $('whenInp').value=pick(w);
+  $('whereInp').value=pick(pl);
+  $('witnessInp').value=pick(nm);
+  Array.prototype.forEach.call($('chargeChips').children,function(x){x.classList.remove('on');});
+  blip(700);
+  toast('جاهزة — عدّل براحتك');
+});
 $('submitBtn').addEventListener('click',async function(){
   var msg=$('formMsg');
   var me=($('meInp').value||'').replace(/[<>]/g,' ').trim().slice(0,20);
@@ -1081,47 +1139,71 @@ function execState(c){
   if(closed&&nowMs()>closed+3*864e5)return 'overdue';
   return 'pending';
 }
+var REACTS=[{k:'witness',e:'👁️',t:'شاهد عيان'},{k:'lawyer',e:'⚖️',t:'محامي متطوع'},{k:'pact',e:'🤝',t:'معاهدة الشلة'}];
+function buildReacts(){
+  var box=$('reactChips'); box.innerHTML='';
+  var saved={};
+  try{saved=JSON.parse(store('sb_react_'+CASE.id)||'{}');}catch(e){saved={};}
+  REACTS.forEach(function(r){
+    var b=document.createElement('button');
+    b.type='button'; b.className='rchip'+(saved[r.k]?' on':'');
+    b.innerHTML='<span>'+r.e+'</span><span>'+r.t+'</span><b>'+(saved[r.k]?'١':'')+'</b>';
+    b.addEventListener('click',function(){
+      var cur={}; try{cur=JSON.parse(store('sb_react_'+CASE.id)||'{}');}catch(e){cur={};}
+      cur[r.k]=!cur[r.k];
+      store('sb_react_'+CASE.id,JSON.stringify(cur));
+      b.classList.toggle('on',!!cur[r.k]);
+      b.querySelector('b').textContent=cur[r.k]?'١':'';
+      blip(cur[r.k]?760:520);
+    });
+    box.appendChild(b);
+  });
+}
 function showVerdict(){
   if(!CASE)return;
   var v=verdictOf(CASE), t=tally();
-  var word,cls='',state='',penName='';
-  if(v.kind==='closed'){word='الملف اتقفل';cls=' sm';state='مفيش أدلة كافية';}
-  else if(v.kind==='guilty'){word='مذنب';state=v.final?'نهائي':'لحد دلوقتي';}
-  else if(v.kind==='innocent'){word='بريء';state=v.final?'نهائي':'لحد دلوقتي';}
-  else {word='تعادل';cls=' sm';state=v.final?'نهائي':'لحد دلوقتي';}
-  $('verdictWord').className='verdict'+cls;
-  $('verdictWord').textContent=word;
+  var word,stampTxt,line='',state='';
+  if(v.kind==='closed'){word='الملف اتقفل';stampTxt='اتقفل';state='مفيش أدلة كافية';line='مفيش أدلة كافية';}
+  else if(v.kind==='guilty'){word='مذنب';stampTxt='مذنب';state=v.final?'نهائي':'لحد دلوقتي';line=penFor(CASE);}
+  else if(v.kind==='innocent'){word='بريء';stampTxt='بريء';state=v.final?'نهائي':'لحد دلوقتي';line='براءة — مفيش عزومة';}
+  else {word='تعادل';stampTxt='تعادل';state=v.final?'نهائي':'لحد دلوقتي';line='تعادل — المحكمة قررت الإدانة · '+penFor(CASE);}
+  $('cBadge').textContent='قضية رقم '+caseNo(CASE);
+  $('cAccused').textContent=CASE.accused;
+  $('cCharge').textContent=CASE.charge;
+  $('cStamp').textContent=stampTxt;
+  $('cLine').textContent='الحكم: '+line;
   var why=whyText(CASE,v.kind==='tie'?'tie':(v.kind==='open'?'closed':v.kind));
-  if(v.kind==='tie')why='تعادل — المحكمة قررت الإدانة. '+why;
   $('verdictWhy').textContent=why;
-  if(v.kind==='guilty'||v.kind==='tie'){penName=penFor(CASE);$('penLine').hidden=false;$('penLine').textContent='العقوبة: '+penName;}
-  else{$('penLine').hidden=true;}
   countTo($('vG'),t.g,700); countTo($('vI'),t.i,700);
   $('vState').textContent=state;
   var ex=execState(CASE);
-  $('seal').className='seal'+(ex==='done'?' ok':'');
-  $('seal').innerHTML=ex==='done'?'تم<br>التنفيذ':'عدل<br>مؤقت';
+  $('cStamp').className='cstamp'+(ex==='done'?' ok':'');
+  if(ex==='done'){ $('cStamp').textContent='تم التنفيذ'; }
   $('btnExecuted').hidden=(ex==='done'||ex==='overdue');
   if(ex==='done'){
     $('execLabel').innerHTML='<span class="ok">اتنفذ ✓</span>';
-    $('execWho').textContent=CASE.accused+' — '+word+(penName?(' · '+penName+' ✓'):' ✓');
+    $('execWho').textContent=CASE.accused+' — '+word+(line&&v.kind!=='closed'?(' · '+line):'')+' ✓';
   }else if(ex==='overdue'){
     $('execLabel').innerHTML='<span class="bad">متنفَّذش · ٣ أيام</span>';
-    $('execWho').textContent=CASE.accused+' — '+word+(penName?(' · '+penName):'')+' — لسه مدفعش';
+    $('execWho').textContent=CASE.accused+' — '+word+(line&&v.kind!=='closed'?(' · '+line):'')+' — لسه مدفعش';
   }else{
     $('execLabel').innerHTML='<span class="bad">لسه مدفعش</span>';
-    $('execWho').textContent=CASE.accused+' — '+word+(penName?(' · '+penName):'');
+    $('execWho').textContent=CASE.accused+' — '+word+(line&&v.kind!=='closed'?(' · '+line):'');
   }
-  var share='⚖️ '+word+' — محكمة الشلة\n'+(CASE.creator_name||'حد')+' ضد '+CASE.accused+'\nالتهمة: '+CASE.charge+(penName?('\nالعقوبة: '+penName):'')+'\n'+(ex==='done'?'اتنفذ ✓':(ex==='overdue'?'متنفَّذش ✗':'لسه مدفعش'))+'\n'+base;
+  var share='⚖️ '+word+' — محكمة الصحاب\n'+(CASE.creator_name||'حد')+' ضد '+CASE.accused+'\nالتهمة: '+CASE.charge+(v.kind==='guilty'||v.kind==='tie'?('\nالحكم: '+penFor(CASE)):'')+'\n'+(ex==='done'?'اتنفذ ✓':(ex==='overdue'?'متنفَّذش ✗':'لسه مدفعش'))+'\n'+base;
   $('btnShareCard').onclick=function(){
     if(navigator.share){navigator.share({text:share}).catch(function(){});}
     else window.open('https://wa.me/?text='+encodeURIComponent(share),'_blank');
   };
+  buildReacts();
   $('voteDock').hidden=true;
+  var vc=$('vcard'); if(vc){vc.style.animation='none';void vc.offsetWidth;if(!STILL)vc.style.animation='cardDrop .42s cubic-bezier(.2,.9,.25,1.05) both';}
   go('vVerdict');
-  if(!FILM)setTimeout(function(){dropStamp();},180);
+  if(!FILM)setTimeout(dropStamp,240);
   document.title=word+' — محكمة الشلة';
 }
+$('btnRestamp').addEventListener('click',function(){dropStamp();});
+$('btnCardNew').addEventListener('click',function(){openCreate();});
 $('btnExecuted').addEventListener('click',async function(){
   if(!CASE)return;
   var b=this; b.disabled=true;
