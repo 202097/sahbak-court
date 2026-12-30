@@ -356,6 +356,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <div class="prow"><span>رقم القضية</span><b id="caseNo">—</b></div>
         <div class="prow"><span>الجلسة</span><b id="caseTimer">—</b></div>
         <div class="prow"><span>المحلفين</span><b id="caseCount">٠ صوّتوا</b></div>
+        <div class="prow" id="payRow" hidden><span>الدفع</span><b style="color:var(--ac)">قيد المراجعة اليدوية</b></div>
       </div>
       <div class="tbar" id="caseBar"><i class="g" id="caseBarG" style="width:0"></i><i class="i" id="caseBarI" style="width:0"></i></div>
       <div class="legend"><span>مذنب <b id="lgG">٠</b></span><span>بريء <b id="lgI">٠</b></span></div>
@@ -400,7 +401,6 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
           <div class="ccourt"><b>محكمة الصحاب</b><span>حكم واجب النفاذ في الشلة</span></div>
           <div class="cbadge" id="cBadge">قضية رقم —</div>
         </div>
-        <div class="ctag" id="cReviewTag" hidden>قيد المراجعة اليدوية</div>
         <div class="cacc">المتهم: <b id="cAccused">—</b></div>
         <div class="ccharge" id="cCharge">—</div>
         <div class="cstampwrap"><div class="cstamp" id="cStamp">مذنب</div></div>
@@ -1217,17 +1217,8 @@ function buildCardCanvas(){
   x.fillText('محكمة الصحاب',W-60,124);
   x.fillStyle='#7d7666'; x.font='400 26px '+sans;
   x.fillText('حكم واجب النفاذ في الشلة',W-60,168);
-  // review tag
-  var y=214;
-  if(d.review){
-    x.font='600 24px '+sans; var tg='قيد المراجعة اليدوية'; var tw=x.measureText(tg).width+44;
-    x.fillStyle='rgba(200,30,30,.08)'; rrect(x,[W/2-tw/2,y],tw,44,22); x.fill();
-    x.strokeStyle='rgba(200,30,30,.35)'; x.lineWidth=2; x.stroke();
-    x.fillStyle='#a8261f'; x.textAlign='center'; x.fillText(tg,W/2,y+24);
-    y+=72;
-  }
   // accused
-  y+=26; x.textAlign='center'; x.fillStyle='#3a3730'; x.font='400 30px '+sans;
+  var y=214+26; x.textAlign='center'; x.fillStyle='#3a3730'; x.font='400 30px '+sans;
   var acc='المتهم: '+CASE.accused;
   x.fillText(acc,W/2,y);
   var aw=x.measureText(acc).width;
@@ -1361,7 +1352,7 @@ function showVerdict(){
   var share='⚖️ '+word+' — محكمة الصحاب\n'+(CASE.creator_name||'حد')+' ضد '+CASE.accused+'\nالتهمة: '+CASE.charge+(v.kind==='guilty'||v.kind==='tie'?('\nالحكم: '+penFor(CASE)):'')+'\n'+(ex==='done'?'اتنفذ ✓':(ex==='overdue'?'متنفَّذش ✗':'لسه مدفعش'))+'\n'+base;
   $('btnShareCard').onclick=function(){shareCardImage();};
   $('btnDownload').onclick=function(){toast('بنجهز الكارت…');downloadCard().then(function(){toast('اتحمّل الكارت ✓');});};
-  $('cReviewTag').hidden=!!CASE.payment_verified;
+  if($('payRow'))$('payRow').hidden=!!CASE.payment_verified;
   buildReacts();
   $('voteDock').hidden=true;
   var vc=$('vcard'); if(vc){vc.style.animation='none';void vc.offsetWidth;if(!STILL)vc.style.animation='cardDrop .42s cubic-bezier(.2,.9,.25,1.05) both';}
