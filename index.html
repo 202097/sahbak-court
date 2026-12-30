@@ -709,11 +709,14 @@ $('muteBtn').addEventListener('click',function(){
   MUTED=!MUTED;paintMute();try{localStorage.setItem('sb_mute',MUTED?'1':'0');}catch(e){}
   if(MUTED){stopMurmur();}else{blip(880);if(CUR==='vCase'&&CASE&&!isClosed(CASE))startMurmur();}
 });
-document.addEventListener('pointerdown',function once(){
-  document.removeEventListener('pointerdown',once);
-  if(!USER_TOUCHED){USER_TOUCHED=true; if(MUTED){MUTED=false;paintMute();} ac();
-    if(CUR==='vCase'&&CASE&&!isClosed(CASE))startMurmur();}
-},true);
+function armAudio(){
+  if(USER_TOUCHED)return;
+  USER_TOUCHED=true; if(MUTED){MUTED=false;paintMute();} ac();
+  if(CUR==='vCase'&&CASE&&!isClosed(CASE))startMurmur();
+}
+['pointerdown','touchstart','click','keydown','scroll','mousemove'].forEach(function(ev){
+  try{document.addEventListener(ev,armAudio,{once:true,passive:true,capture:true});}catch(e){document.addEventListener(ev,armAudio,true);}
+});
 try{if(localStorage.getItem('sb_mute')==='1')MUTED=true;}catch(e){}
 paintMute();
 
@@ -1254,7 +1257,7 @@ function startTimer(){
     var left=end-nowMs();
     if(left<=0){
       $('caseTimer').textContent='اتقفلت';
-      clearInterval(POLL);POLL=null;
+      try{cancelAnimationFrame(POLL);}catch(e){} clearInterval(POLL);POLL=null;
       showVerdict();
       return;
     }
@@ -1264,15 +1267,28 @@ function startTimer(){
     tickSound();
     if(++ticks%8===0)refreshVotes();
   }
-  var ticks=0;
-  tick(); POLL=setInterval(tick,1000);
+  var ticks=0,lastSec=-1;
+  tick();
+  (function loop(){
+    if(!CASE||!POLL){return;}
+    var end=CASE.closes_at?new Date(CASE.closes_at).getTime():0;
+    var sec=Math.floor((end-nowMs())/1000);
+    if(sec!==lastSec){lastSec=sec;tick();}
+    POLL=requestAnimationFrame(loop);
+  })();
 }
 async function refreshVotes(){
   if(!CASE||isClosed(CASE))return;
   try{
     var v=await Data.votes(CASE.id);
     if(v&&v.length!==(VOTES||[]).length){
-      VOTES=v; paintCase();
+      VOTES=v;
+      var t2=tally();
+      countTo($('lgG'),t2.g,300); countTo($('lgI'),t2.i,300);
+      var p2=t2.total?(t2.g/t2.total*100):0;
+      $('caseBarG').style.width=p2+'%'; $('caseBarI').style.width=(100-p2)+'%';
+      $('caseCount').textContent=ar(t2.total)+' صوّتوا';
+      $('caseBar').hidden=!(t2.total>0); $('caseLegend').hidden=!(t2.total>0); $('noVotesLine').hidden=(t2.total>0);
       if(v.length>=5){
         try{await Data.closeCase(CASE.id);}catch(e){}
         CASE.closes_at=new Date(nowMs()-1000).toISOString();
