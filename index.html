@@ -327,6 +327,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <div class="panel">
         <div class="prow"><span>لينك المحكمة</span><b id="grpCode" style="letter-spacing:.14em;direction:ltr">—</b></div>
       </div>
+      <div id="grpMonth" hidden style="margin-top:14px"></div>
       <div id="grpList" style="margin-top:12px"></div>
       <p class="small" id="grpEmpty" hidden style="color:var(--muted);text-align:center;padding:26px 0">لسه مفيش قضايا في المحكمة دي.</p>
     </div>
@@ -1461,6 +1462,7 @@ async function loadGroup(code){
   }catch(e){}
   var L=$('grpList'); L.innerHTML='';
   $('grpEmpty').hidden=!!(rows&&rows.length);
+  paintMonthCard(rows,vmap);
   (rows||[]).forEach(function(c){
     var vs=vmap[c.id]||[], closed=isClosedWith(c,vs), t=tallyOf(vs);
     var d=document.createElement('div');
@@ -1555,6 +1557,35 @@ function showCode(o){
   };
   $('btnOpenCase').onclick=function(){location.href=isRoom?(base+'?room='+code):(base+'?c='+o.id);};
   go('vCode');
+}
+
+function paintMonthCard(rows,vmap){
+  var box=$('grpMonth'); if(!box)return;
+  var now=new Date(), key=function(iso){var d=new Date(iso);return d.getFullYear()+'-'+d.getMonth();};
+  var nowKey=key(now.toISOString()), byName={}, worst=null;
+  (rows||[]).forEach(function(c){
+    var vs=vmap[c.id]||[];
+    if(!isClosedWith(c,vs))return;
+    if(key(c.created_at)!==nowKey)return;
+    var k=verdictKindOf(c,vs).kind;
+    if(k!=='guilty'&&k!=='tie')return;
+    var nm=(c.accused||'—').trim();
+    byName[nm]=(byName[nm]||0)+1;
+    var pen=c.penalty||penFor(c);
+    var score=WHEEL_HARD.indexOf(pen)>=0?3:(WHEEL_PENS.indexOf(pen)>=0?2:2.5);
+    if(!worst||score>worst.score)worst={score:score,name:nm,pen:pen};
+  });
+  var names=Object.keys(byName).sort(function(a,b){return byName[b]-byName[a];});
+  if(!names.length){box.hidden=true;box.innerHTML='';return;}
+  var monthName=now.toLocaleDateString('ar-EG',{month:'long'});
+  var top=names[0];
+  box.hidden=false;
+  box.innerHTML='<div style="border:1px solid #d4a024;border-radius:16px;padding:16px;background:rgba(212,160,36,.06);text-align:right;direction:rtl">'
+    +'<div style="font-size:11.5px;color:#d4a024;letter-spacing:.08em">حكم الشهر · '+esc(monthName)+'</div>'
+    +'<div style="font-family:var(--kufi);font-weight:700;font-size:19px;color:var(--ivory);margin-top:6px">'+esc(top)+'</div>'
+    +'<div style="font-size:13px;color:var(--muted);margin-top:4px">'+ar(byName[top])+' أحكام عليه الشهر ده</div>'
+    +(worst?'<div style="font-size:13px;color:#d4a024;margin-top:8px">أقسى عقوبة: '+esc(worst.pen)+'</div>':'')
+    +'</div>';
 }
 
 /* ---------- S4 case ---------- */
