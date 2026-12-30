@@ -126,6 +126,7 @@ h2{font-family:var(--naskh);font-size:23px;line-height:1.35;font-weight:700;colo
 .vcard .ccourt{text-align:right}
 .vcard .ccourt b{display:block;font-family:var(--kufi);font-size:13.5px;font-weight:700;color:#141312}
 .vcard .ccourt span{display:block;font-family:var(--sans);font-size:10.5px;color:#7d7666;margin-top:3px}
+.vcard .ctag{display:inline-block;align-self:center;margin-top:10px;background:rgba(200,30,30,.08);border:1px solid rgba(200,30,30,.35);color:#a8261f;font-family:var(--sans);font-size:10.5px;font-weight:600;padding:4px 10px;border-radius:999px}
 .vcard .cacc{text-align:center;font-family:var(--kufi);font-size:13px;color:#3a3730;margin-top:20px}
 .vcard .cacc b{font-weight:700;color:#141312;border-bottom:2.5px solid #141312;padding-bottom:2px}
 .vcard .ccharge{font-family:var(--kufi);font-weight:700;font-size:27px;line-height:1.45;text-align:center;padding:14px 18px 4px;color:#141312;flex:1 1 auto;display:flex;align-items:center;justify-content:center}
@@ -246,6 +247,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <div class="fld">
           <label class="lbl" for="chargeInp">التهمة</label>
           <textarea class="inp" id="chargeInp" maxlength="90" rows="2" placeholder="اكتب اللي بيعمله…"></textarea>
+          <p class="hintline" id="chargeCount" style="text-align:left">٠ / ٩٠</p>
           <div class="chips" id="chargeChips"></div>
         </div>
         <div class="fld">
@@ -390,6 +392,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
           <div class="ccourt"><b>محكمة الصحاب</b><span>حكم واجب النفاذ في الشلة</span></div>
           <div class="cbadge" id="cBadge">قضية رقم —</div>
         </div>
+        <div class="ctag" id="cReviewTag" hidden>قيد المراجعة اليدوية</div>
         <div class="cacc">المتهم: <b id="cAccused">—</b></div>
         <div class="ccharge" id="cCharge">—</div>
         <div class="cstampwrap"><div class="cstamp" id="cStamp">مذنب</div></div>
@@ -413,7 +416,8 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
     <div class="dock">
       <label class="btn b-line b-sm" id="btnReceipt" style="cursor:pointer">ارفع صورة الإيصال (اختياري)<input type="file" accept="image/*" id="receiptFile" hidden></label>
       <button class="btn b-accent" id="btnExecuted">نفّذت ✓</button>
-      <button class="btn b-wa" id="btnShareCard">شير الحكم في الجروب</button>
+      <button class="btn b-wa" id="btnShareCard">شير الكارت</button>
+      <button class="btn b-line b-sm" id="btnDownload">حمّل الكارت PNG</button>
       <div class="two">
         <button class="btn b-line b-sm" id="btnNewCase2">قضية على حد</button>
         <button class="btn b-line b-sm" id="btnHome2">الرئيسية</button>
@@ -845,6 +849,9 @@ function openCreate(){
     box.appendChild(b);
   });
 })();
+$('chargeInp').addEventListener('input',function(){
+  $('chargeCount').textContent=ar(this.value.length)+' / ٩٠';
+});
 $('btnRandom').addEventListener('click',function(){
   var nm=['كريم','هشام','سيف','مروان','زياد','عمر','طارق','يوسف','حسن','نادر'];
   var ch=CHARGES.slice();
@@ -935,7 +942,7 @@ $('payDone').addEventListener('click',async function(){
   var payload={
     id:id, accused:PENDING.name, creator_name:PENDING.me, charge:PENDING.ch, penalty:null,
     token:store('sb_anon')||null, ref_code:REF, txref:($('payTx').value||'').slice(0,40),
-    payment_claimed:true, payment_verified:true, status:'live',
+    payment_claimed:true, payment_verified:false, status:'live',
     accused_name:PENDING.name, closes_at:new Date(nowMs()+3600e3*CLOSE_H).toISOString()
   };
   if(PENDING.when)payload.happened_at=PENDING.when;
@@ -946,7 +953,6 @@ $('payDone').addEventListener('click',async function(){
   try{
     await Data.createCase(payload);
     notify('قضية جديدة',REF+' · '+PENDING.name+' · '+($('payTx').value||'—'));
-    if(PENDING.wa)sstore('sb_wa_'+id,PENDING.wa);
     sstore('sb_ref','');sstore('sb_draft','');
     var created=(MOCK&&window.__MOCKCASE)?window.__MOCKCASE:payload;
     showCode(created);
@@ -1100,8 +1106,6 @@ async function startCase(id){
       $('voteDock').hidden=false;
       $('voteHint').textContent='صوتك اتسجل: '+(MYVOTE==='guilty'?'مذنب':'بريء')+' · القضية لسه مفتوحة لحد '+whenStr(c.closes_at);
     }
-    var wa=sstore('sb_wa_'+id);
-    if(wa&&!MYVOTE){/* keep dock clean */ }
   }catch(e){
     $('caseVs').textContent='مش قادرين نوصل';
     $('caseMsg').textContent='جرّب تحدّث الصفحة.';
@@ -1139,6 +1143,153 @@ function execState(c){
   if(closed&&nowMs()>closed+3*864e5)return 'overdue';
   return 'pending';
 }
+
+/* ---------- real PNG export (canvas, no dependencies) ---------- */
+function rrect(x,c,w,h,r){
+  x.beginPath();
+  x.moveTo(c[0]+r,c[1]);
+  x.lineTo(c[0]+w-r,c[1]); x.quadraticCurveTo(c[0]+w,c[1],c[0]+w,c[1]+r);
+  x.lineTo(c[0]+w,c[1]+h-r); x.quadraticCurveTo(c[0]+w,c[1]+h,c[0]+w-r,c[1]+h);
+  x.lineTo(c[0]+r,c[1]+h); x.quadraticCurveTo(c[0],c[1]+h,c[0],c[1]+h-r);
+  x.lineTo(c[0],c[1]+r); x.quadraticCurveTo(c[0],c[1],c[0]+r,c[1]);
+  x.closePath();
+}
+function wrapText(x,text,maxW){
+  var words=String(text).split(' '),lines=[],line='';
+  for(var i=0;i<words.length;i++){
+    var t=line?line+' '+words[i]:words[i];
+    if(x.measureText(t).width>maxW&&line){lines.push(line);line=words[i];}
+    else line=t;
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+function cardData(){
+  var v=verdictOf(CASE), ex=execState(CASE);
+  var word,stampTxt,line='';
+  if(v.kind==='closed'){word='الملف اتقفل';stampTxt='اتقفل';line='مفيش أدلة كافية';}
+  else if(v.kind==='guilty'){word='مذنب';stampTxt='مذنب';line=penFor(CASE);}
+  else if(v.kind==='innocent'){word='بريء';stampTxt='بريء';line='براءة — مفيش عزومة';}
+  else {word='تعادل';stampTxt='تعادل';line='تعادل — المحكمة قررت الإدانة · '+penFor(CASE);}
+  if(ex==='done')stampTxt='تم التنفيذ';
+  return {stamp:stampTxt,line:line,review:!CASE.payment_verified};
+}
+function buildCardCanvas(){
+  var W=1080,H=1350;
+  var c=document.createElement('canvas'); c.width=W; c.height=H;
+  var x=c.getContext('2d');
+  var d=cardData();
+  x.fillStyle='#f7f0df'; x.fillRect(0,0,W,H);
+  var hz=46;
+  x.save(); x.beginPath(); x.rect(0,0,W,hz); x.clip();
+  x.fillStyle='#d4a024'; x.fillRect(0,0,W,hz);
+  x.fillStyle='#141312';
+  for(var i=-hz;i<W+hz;i+=64){ x.beginPath(); x.moveTo(i,0); x.lineTo(i+32,0); x.lineTo(i+32-hz,hz); x.lineTo(i-hz,hz); x.closePath(); x.fill(); }
+  x.restore();
+  x.direction='rtl';
+  var kufi='"Noto Kufi Arabic","Cairo",sans-serif';
+  var sans='"Cairo",sans-serif';
+  // badge
+  x.font='700 30px '+kufi; var badge='قضية رقم '+caseNo(CASE);
+  var bw=x.measureText(badge).width+56;
+  x.fillStyle='#141312'; rrect(x,[60,100],bw,64,32); x.fill();
+  x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle';
+  x.fillText(badge,60+bw/2,134);
+  // court
+  x.textAlign='right'; x.fillStyle='#141312'; x.font='700 42px '+kufi;
+  x.fillText('محكمة الصحاب',W-60,124);
+  x.fillStyle='#7d7666'; x.font='400 26px '+sans;
+  x.fillText('حكم واجب النفاذ في الشلة',W-60,168);
+  // review tag
+  var y=214;
+  if(d.review){
+    x.font='600 24px '+sans; var tg='قيد المراجعة اليدوية'; var tw=x.measureText(tg).width+44;
+    x.fillStyle='rgba(200,30,30,.08)'; rrect(x,[W/2-tw/2,y],tw,44,22); x.fill();
+    x.strokeStyle='rgba(200,30,30,.35)'; x.lineWidth=2; x.stroke();
+    x.fillStyle='#a8261f'; x.textAlign='center'; x.fillText(tg,W/2,y+24);
+    y+=72;
+  }
+  // accused
+  y+=26; x.textAlign='center'; x.fillStyle='#3a3730'; x.font='400 30px '+sans;
+  var acc='المتهم: '+CASE.accused;
+  x.fillText(acc,W/2,y);
+  var aw=x.measureText(acc).width;
+  x.strokeStyle='#141312'; x.lineWidth=4; x.beginPath();
+  x.moveTo(W/2+aw/2-18,y+26); x.lineTo(W/2+aw/2-18-x.measureText(CASE.accused).width-16,y+26); x.stroke();
+  // charge (biggest)
+  y+=230; x.fillStyle='#141312'; x.font='700 64px '+kufi;
+  var lines=wrapText(x,CASE.charge,W-140);
+  var lh=88; var startY=y+((3-lines.length)*lh)/2;
+  lines.forEach(function(ln,i){ x.fillText(ln,W/2,startY+i*lh); });
+  // stamp
+  var sy=925;
+  x.save(); x.translate(W/2,sy); x.rotate(-8*Math.PI/180);
+  x.font='700 56px '+kufi; var sw=x.measureText(d.stamp).width+90, sh=140;
+  x.setLineDash([16,10]); x.lineWidth=7;
+  x.strokeStyle=d.stamp==='تم التنفيذ'?'#2f7d4f':'#c81e1e';
+  rrect(x,[-sw/2,-sh/2],sw,sh,18); x.stroke();
+  x.fillStyle=d.stamp==='تم التنفيذ'?'rgba(47,125,79,.06)':'rgba(200,30,30,.05)'; x.fill();
+  x.setLineDash([]);
+  x.fillStyle=d.stamp==='تم التنفيذ'?'#2f7d4f':'#c81e1e'; x.textAlign='center'; x.textBaseline='middle';
+  x.fillText(d.stamp,0,4);
+  x.restore();
+  // divider
+  x.setLineDash([14,12]); x.lineWidth=3; x.strokeStyle='#c9bfa6';
+  x.beginPath(); x.moveTo(70,1092); x.lineTo(W-70,1092); x.stroke(); x.setLineDash([]);
+  // decision
+  x.fillStyle='#8a8375'; x.font='400 26px '+sans; x.textAlign='center';
+  x.fillText('قرار المحكمة',W/2,1136);
+  // verdict line
+  x.fillStyle='#141312'; x.font='700 38px '+kufi;
+  var vl=wrapText(x,'الحكم: '+d.line,W-160);
+  vl.slice(0,2).forEach(function(ln,i){ x.fillText(ln,W/2,1186+i*54); });
+  return c;
+}
+function withExportLock(fn){
+  document.body.classList.add('is-exporting');
+  var done=function(){document.body.classList.remove('is-exporting');};
+  var p;
+  try{p=fn();}catch(e){done();throw e;}
+  if(p&&p.then){p.then(done,done);}else{setTimeout(done,80);}
+  return p;
+}
+function downloadCard(){
+  return withExportLock(function(){
+    return (document.fonts?document.fonts.ready:Promise.resolve()).then(function(){
+      return new Promise(function(res){
+        buildCardCanvas().toBlob(function(b){
+          var a=document.createElement('a');
+          a.href=URL.createObjectURL(b);
+          a.download='qadiya-card-'+((CASE&&CASE.ref_code)||'card')+'.png';
+          document.body.appendChild(a); a.click();
+          setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();res(true);},1200);
+        },'image/png');
+      });
+    });
+  });
+}
+function shareCardImage(){
+  return withExportLock(function(){
+    return (document.fonts?document.fonts.ready:Promise.resolve()).then(function(){
+      return new Promise(function(res){
+        buildCardCanvas().toBlob(function(b){
+          try{
+            var f=new File([b],'qadiya-card.png',{type:'image/png'});
+            if(navigator.canShare&&navigator.canShare({files:[f]})){
+              navigator.share({files:[f],text:'⚖️ حكم محكمة الصحاب'}).then(function(){res(true);},function(){res(false);});
+              return;
+            }
+          }catch(e){}
+          var a=document.createElement('a');
+          a.href=URL.createObjectURL(b); a.download='qadiya-card.png';
+          document.body.appendChild(a); a.click();
+          setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();res(true);},1200);
+        },'image/png');
+      });
+    });
+  });
+}
+
 var REACTS=[{k:'witness',e:'👁️',t:'شاهد عيان'},{k:'lawyer',e:'⚖️',t:'محامي متطوع'},{k:'pact',e:'🤝',t:'معاهدة الشلة'}];
 function buildReacts(){
   var box=$('reactChips'); box.innerHTML='';
@@ -1191,10 +1342,9 @@ function showVerdict(){
     $('execWho').textContent=CASE.accused+' — '+word+(line&&v.kind!=='closed'?(' · '+line):'');
   }
   var share='⚖️ '+word+' — محكمة الصحاب\n'+(CASE.creator_name||'حد')+' ضد '+CASE.accused+'\nالتهمة: '+CASE.charge+(v.kind==='guilty'||v.kind==='tie'?('\nالحكم: '+penFor(CASE)):'')+'\n'+(ex==='done'?'اتنفذ ✓':(ex==='overdue'?'متنفَّذش ✗':'لسه مدفعش'))+'\n'+base;
-  $('btnShareCard').onclick=function(){
-    if(navigator.share){navigator.share({text:share}).catch(function(){});}
-    else window.open('https://wa.me/?text='+encodeURIComponent(share),'_blank');
-  };
+  $('btnShareCard').onclick=function(){shareCardImage();};
+  $('btnDownload').onclick=function(){toast('بنجهز الكارت…');downloadCard().then(function(){toast('اتحمّل الكارت ✓');});};
+  $('cReviewTag').hidden=!!CASE.payment_verified;
   buildReacts();
   $('voteDock').hidden=true;
   var vc=$('vcard'); if(vc){vc.style.animation='none';void vc.offsetWidth;if(!STILL)vc.style.animation='cardDrop .42s cubic-bezier(.2,.9,.25,1.05) both';}
@@ -1503,6 +1653,16 @@ function runDemo(mode){
     Data.roomMembers=async function(){return ROOM.members;};
     go('vRoom');loadRoom();return;
   }
+  if(mode==='cardpng'){
+    var cp=demoCase(true); cp.payment_verified=false; CASE=cp; VOTES=demoVotes(6,4);
+    (document.fonts?document.fonts.ready:Promise.resolve()).then(function(){
+      var cv=buildCardCanvas();
+      document.body.style.cssText='margin:0;padding:0;background:#000;display:block';
+      document.body.innerHTML='';
+      document.body.appendChild(cv);
+    });
+    return;
+  }
   if(mode==='roomsetup'){startRoom();return;}
   if(mode==='exec'){CASE=demoCase(true);CASE.executed=true;VOTES=demoVotes(6,3);showVerdict();return;}
   if(mode==='overdue'){var c3=demoCase(true);c3.closes_at=new Date(nowMs()-4*864e5).toISOString();CASE=c3;VOTES=demoVotes(6,3);showVerdict();return;}
@@ -1582,13 +1742,21 @@ function filmFrame(t){
   CASE=demoCase(true);
   VOTES=demoVotes(6,4);
   showVerdict();
-  var p2=Math.max(0,Math.min(1,(t-9.9)/0.46));
-  var seal=$('seal');
-  if(p2<1){
-    var e=easeBack(p2);
-    seal.style.transform='translateY('+(-170*(1-e))+'px) scale('+(1.7-0.7*e)+') rotate('+(-20+12*e)+'deg)';
-    seal.style.opacity=String(Math.min(1,p2*2.2));
-  }else{seal.style.transform='rotate(-8deg)';seal.style.opacity='1';}
+  var vc=$('vcard'), st=$('cStamp');
+  if(vc){
+    vc.style.animation='none';
+    var p1=Math.max(0,Math.min(1,(t-9.9)/0.42)), e1=easeOut(p1);
+    vc.style.opacity=String(p1);
+    vc.style.transform='translateY('+(46*(1-e1))+'px) scale('+(0.94+0.06*e1)+')';
+  }
+  if(st){
+    st.style.animation='none';
+    var p2=Math.max(0,Math.min(1,(t-10.14)/0.5));
+    if(p2<=0){st.style.opacity='0';st.style.transform='translateY(-140px) scale(1.7) rotate(-22deg)';}
+    else if(p2<0.62){var q=p2/0.62;st.style.opacity=String(q);st.style.transform='translateY('+(-140*(1-q))+'px) scale('+(1.7-0.65*q)+') rotate('+(-22+17*q)+'deg)';}
+    else if(p2<0.82){var q2=(p2-0.62)/0.2;st.style.opacity='1';st.style.transform='translateY('+(7-11*q2)+'px) scale('+(1.05-0.06*q2)+') rotate('+(-5-5*q2)+'deg)';}
+    else{st.style.opacity='1';st.style.transform='rotate(-8deg)';}
+  }
   slideIn(t,9.9,document.querySelector('#vVerdict .body'));
 }
 if(FILM){document.documentElement.classList.add('film');setTimeout(function(){filmFrame(FT);},30);}
