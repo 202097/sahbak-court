@@ -1305,18 +1305,20 @@ function startTimer(){
   if(POLL){clearInterval(POLL);POLL=null;}
   function tick(){
     if(!CASE)return;
-    var end=CASE.closes_at?new Date(CASE.closes_at).getTime():0;
+    var start=CASE.created_at?new Date(CASE.created_at).getTime():0;
+    var end=start?(start+1800e3):(CASE.closes_at?new Date(CASE.closes_at).getTime():0);
     if(!end){$('caseTimer').textContent='مفتوحة';return;}
-    var left=end-nowMs();
+    var left=Math.min(end-nowMs(),1800e3);
     if(left<=0){
       $('caseTimer').textContent='اتقفلت';
       try{cancelAnimationFrame(POLL);}catch(e){} clearInterval(POLL);POLL=null;
       showVerdict();
       return;
     }
-    var h=Math.floor(left/3600e3), m=Math.floor(left/60e3)%60, sec=Math.floor(left/1000)%60;
+    var total=Math.max(0,Math.floor(left/1000));
+    var m=Math.floor(total/60), sec=total%60;
     var mm=(m<10?'0':'')+m, ss=(sec<10?'0':'')+sec;
-    $('caseTimer').textContent=(h>0?(ar(h)+' ساعة و'):'')+ar(mm)+':'+ar(ss)+' — أو أول ما ٥ يصوّتوا';
+    $('caseTimer').textContent=ar(mm)+':'+ar(ss)+' — أو أول ما ٥ يصوّتوا';
     tickSound();
     if(++ticks%8===0)refreshVotes();
   }
@@ -1324,8 +1326,9 @@ function startTimer(){
   tick();
   (function loop(){
     if(!CASE||!POLL){return;}
-    var end=CASE.closes_at?new Date(CASE.closes_at).getTime():0;
-    var sec=Math.floor((end-nowMs())/1000);
+    var st=CASE.created_at?new Date(CASE.created_at).getTime():0;
+    var en=st?(st+1800e3):(CASE.closes_at?new Date(CASE.closes_at).getTime():0);
+    var sec=Math.min(Math.floor((en-nowMs())/1000),1800);
     if(sec!==lastSec){lastSec=sec;tick();}
     POLL=requestAnimationFrame(loop);
   })();
