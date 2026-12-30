@@ -1100,63 +1100,63 @@ ol.ev li::before{content:counter(ev,arabic-indic); position:absolute; right:0; t
   });
 })();
   (function(){
-    try{
-      if($('payNum'))$('payNum').textContent=PAY_NUMBER;
-      if($('btnCopyNum'))$('btnCopyNum').setAttribute('data-copy',PAY_DIGITS);
-      if($('btnShowNum'))$('btnShowNum').addEventListener('click',function(){
-        $('payNum').hidden=false;$('btnCopyNum').hidden=false;this.hidden=true;
-      });
-      if(TIKTOK_URL){$('ttBox').hidden=false;$('ttBtn').href=TIKTOK_URL;}
-      if($('btnLawyer'))$('btnLawyer').addEventListener('click',function(){ if(typeof openDefend==='function') openDefend(); });
-      if($('btnSettle'))$('btnSettle').addEventListener('click',async function(){
-        if(!CASE)return;
-        if(!confirm('الصلح بيقفل القضية قبل الحكم مقابل ٥ جنيه. حوّلت؟'))return;
-        var b=this;b.disabled=true;
-        try{var r=await rpc('settle_case',{p_case:CASE.id});if(!r.ok)throw new Error('x');location.reload();}catch(e){b.disabled=false;alert('مش عارفين نقفل القضية دلوقتي.');}
-      });
-      if($('btnYourTurn'))$('btnYourTurn').addEventListener('click',function(){
-        if(ROOM&&ROOM.data){showRoom();$('roomCaseForm').hidden=false;return;}
-        hide($('viewCase'));show($('viewCreate'));$('pathChoice').hidden=true;$('createForm').hidden=false;window.scrollTo(0,0);
-      });
-      if($('btnDone'))$('btnDone').addEventListener('click',async function(){
-        if(!CASE)return;
-        var b=this;b.disabled=true;
-        try{var r=await rpc('mark_done',{p_case:CASE.id});if(!r.ok)throw new Error('x');location.reload();}catch(e){b.disabled=false;}
-      });
-      ROOMDEV=devToken();
-      if($('btnPathCase'))$('btnPathCase').addEventListener('click',function(){$('pathChoice').hidden=true;$('createForm').hidden=false;});
-      if($('btnPathRoom'))$('btnPathRoom').addEventListener('click',function(){createRoom();});
-      if($('roomJoinBtn'))$('roomJoinBtn').addEventListener('click',function(){joinRoom();});
-      if($('roomCase'))$('roomCase').addEventListener('click',function(){$('roomCaseForm').hidden=false;});
-      if($('roomCreate'))$('roomCreate').addEventListener('click',function(){openRoomCase();});
-      if($('roomDraw'))$('roomDraw').addEventListener('click',function(){
-        if(!ROOM||!ROOM.members||ROOM.members.length<2)return;
-        var others=ROOM.members.filter(function(x){return x.device_token!==ROOMDEV;});
-        if(!others.length)return;
-        var who=others[Math.floor(Math.random()*others.length)].name;
-        var ch=DRAW_CHARGES[Math.floor(Math.random()*DRAW_CHARGES.length)];
-        openRoomCase(who,ch);
-      });
-      if($('roomNoDraw'))$('roomNoDraw').addEventListener('change',function(){
-        var v=this.checked;
-        if(ROOM&&ROOM.data)fetch(SB+'/rest/v1/rooms?id=eq.'+encodeURIComponent(ROOM.data.id),{method:'PATCH',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({no_draw:v})}).catch(function(){});
-        if($('roomDraw'))$('roomDraw').hidden=v;
-      });
-      if($('roomShare'))$('roomShare').addEventListener('click',function(){
-        if(!ROOM||!ROOM.code)return;
-        window.open('https://wa.me/?text='+encodeURIComponent('⚖️ افتح قضية على صاحبك\nقاعة الشلة: '+base+'?room='+ROOM.code),'_blank');
-      });
-      if($('footRec'))$('footRec').addEventListener('click',function(e){e.preventDefault();openRecord('');});
-      if($('recGo'))$('recGo').addEventListener('click',function(){loadRec($('recName').value);});
-      if($('recBack'))$('recBack').addEventListener('click',function(){hide($('viewRecord'));location.href=base;});
-      if(new URLSearchParams(location.search).get('records')==='1'){openRecord(new URLSearchParams(location.search).get('name')||'');}
-      var rp=new URLSearchParams(location.search).get('room');
+    var W=function(f){try{f();}catch(e){}};
+    var on=function(id,ev,fn){W(function(){var el=$(id);if(el)el.addEventListener(ev,fn);});};
+    W(function(){if($('payNum'))$('payNum').textContent=PAY_NUMBER;});
+    W(function(){if($('btnCopyNum'))$('btnCopyNum').setAttribute('data-copy',PAY_DIGITS);});
+    on('btnShowNum','click',function(){$('payNum').hidden=false;$('btnCopyNum').hidden=false;this.hidden=true;});
+    W(function(){if(TIKTOK_URL){$('ttBox').hidden=false;$('ttBtn').href=TIKTOK_URL;}});
+    on('btnLawyer','click',function(){if(typeof openDefend==='function')openDefend();});
+    on('btnDone','click',async function(){
+      if(!CASE)return;var b=this;b.disabled=true;
+      try{var r=await rpc('mark_done',{p_case:CASE.id});if(!r.ok)throw new Error('x');location.reload();}catch(e){b.disabled=false;}
+    });
+    on('btnSettle','click',async function(){
+      if(!CASE)return;
+      if(!confirm('الصلح بيقفل القضية قبل الحكم مقابل ٥ جنيه. حوّلت؟'))return;
+      var b=this;b.disabled=true;
+      try{var r=await rpc('settle_case',{p_case:CASE.id});if(!r.ok)throw new Error('x');location.reload();}catch(e){b.disabled=false;alert('مش عارفين نقفل القضية دلوقتي.');}
+    });
+    on('btnYourTurn','click',function(){
+      if(ROOM&&ROOM.data){showRoom();$('roomCaseForm').hidden=false;return;}
+      hide($('viewCase'));show($('viewCreate'));$('pathChoice').hidden=true;$('createForm').hidden=false;window.scrollTo(0,0);
+    });
+    on('footRec','click',function(e){e.preventDefault();openRecord('');});
+    on('recGo','click',function(){loadRec($('recName').value);});
+    on('recBack','click',function(){hide($('viewRecord'));location.href=base;});
+    W(function(){ROOMDEV=devToken();});
+    on('btnPathCase','click',function(){$('pathChoice').hidden=true;$('createForm').hidden=false;});
+    on('btnPathRoom','click',function(){createRoom();});
+    on('roomJoinBtn','click',function(){joinRoom();});
+    on('roomCase','click',function(){$('roomCaseForm').hidden=false;});
+    on('roomCreate','click',function(){openRoomCase();});
+    on('roomDraw','click',function(){
+      if(!ROOM||!ROOM.members||ROOM.members.length<2)return;
+      var others=ROOM.members.filter(function(x){return x.device_token!==ROOMDEV;});
+      if(!others.length)return;
+      var who=others[Math.floor(Math.random()*others.length)].name;
+      var ch=DRAW_CHARGES[Math.floor(Math.random()*DRAW_CHARGES.length)];
+      openRoomCase(who,ch);
+    });
+    on('roomNoDraw','change',function(){
+      var v=this.checked;
+      if(ROOM&&ROOM.data)W(function(){fetch(SB+'/rest/v1/rooms?id=eq.'+encodeURIComponent(ROOM.data.id),{method:'PATCH',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({no_draw:v})});});
+      if($('roomDraw'))$('roomDraw').hidden=v;
+    });
+    on('roomShare','click',function(){
+      if(!ROOM||!ROOM.code)return;
+      window.open('https://wa.me/?text='+encodeURIComponent('⚖️ افتح قضية على صاحبك\nقاعة الشلة: '+base+'?room='+ROOM.code),'_blank');
+    });
+    W(function(){
+      var sp=new URLSearchParams(location.search);
+      if(sp.get('records')==='1')openRecord(sp.get('name')||'');
+      var rp=sp.get('room');
       if(rp){
         ROOM={code:rp.toUpperCase()};
         showRoom();
-        loadRoom().then(function(ok){ if(ok&&ROOMPOLL)clearInterval(ROOMPOLL); if(ok)ROOMPOLL=setInterval(loadRoom,5000); });
+        loadRoom().then(function(ok){if(ROOMPOLL)clearInterval(ROOMPOLL);if(ok)ROOMPOLL=setInterval(loadRoom,5000);});
       }
-    }catch(e){}
+    });
   })();
 </script>
 </body>
