@@ -1158,6 +1158,7 @@ function spinWheel(){
       try{blip(520);setTimeout(function(){blip(700);},120);}catch(err){}
       if(CASE&&isClosed(CASE)){
         CASE.penalty=WHEEL_PEN;
+        try{localStorage.setItem('sb_pen_'+CASE.id,WHEEL_PEN);}catch(err){}
         try{sf(SB+'/rest/v1/cases?id=eq.'+encodeURIComponent(CASE.id),{method:'PATCH',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({penalty:WHEEL_PEN})});}catch(err){}
         setTimeout(function(){showVerdict();},1400);
       }
@@ -1755,6 +1756,7 @@ function buildReacts(){
 function showVerdict(){
   stopMurmur(); gong();
   if(!CASE)return;
+  if(CASE&&!CASE.penalty){try{var lp=localStorage.getItem('sb_pen_'+CASE.id); if(lp)CASE.penalty=lp;}catch(e){}}
   var v=verdictOf(CASE), t=tally();
   var closedNow=isClosed(CASE);
   var permit=0; try{permit=parseInt(localStorage.getItem('sb_permit')||'0',10)||0;}catch(e){}
