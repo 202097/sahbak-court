@@ -1298,7 +1298,7 @@ function openEnv(i,btn){
     if(CASE&&isClosed(CASE)){
       CASE.penalty=pen;
       try{localStorage.setItem('sb_pen_'+CASE.id,pen);}catch(err){}
-      setTimeout(function(){showVerdict();},1200);
+      setTimeout(function(){showVerdict();},2400);
     }
   },720);
 }
