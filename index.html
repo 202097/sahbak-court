@@ -356,9 +356,10 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <p class="small" id="payMsg" style="min-height:18px"></p>
     </div>
     <div class="dock">
-      <div class="hint">حوّلت؟ ابعت صورة التحويل — والمحضر بيتختم على طول</div>
-      <button class="btn b-wa" id="btnSendReceipt">التحويل</button>
-      <button class="btn b-accent" id="payDone">الكارت</button>
+      <div class="hint">حوّلت؟ ارفع صورة التحويل — والمحضر بيتختم على طول</div>
+      <button class="btn b-accent" id="btnSendReceipt" style="min-height:54px">ارفع صورة التحويل</button>
+      <input type="file" accept="image/*" id="payReceiptFile" hidden>
+      <button class="btn b-line b-sm" id="payDone" hidden>الكارت</button>
       <button class="btn b-line b-sm" id="payBack">ارجع</button>
     </div>
   </section>
@@ -1244,14 +1245,7 @@ function paintPay(){
   $('payDone').textContent=isRoom?'القاعة':'الكارت';
   if($('btnSendReceipt')){
     $('btnSendReceipt').onclick=function(){
-      var no=(CASE&&caseNo(CASE))||(PENDING&&PENDING.caseId)||'—';
-      var code=REF||'—';
-      var msg='قضية رقم '+no+' — كود '+code+' — التحويل ١ جنيه';
-      var url='https://wa.me/'+PAY_DIGITS+'?text='+encodeURIComponent(msg);
-      var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener';
-      document.body.appendChild(a); a.click(); a.remove();
-      var w=null; try{w=window.open(url,'_blank');}catch(e){}
-      if(!w){try{navigator.clipboard.writeText(url);}catch(e){} toast('واتساب مش مفتوح — اللينك اتنسخ');}
+      var f=$('payReceiptFile'); if(f)f.click();
     };
   }
 }
@@ -1825,6 +1819,25 @@ function shrinkImg(file){
     img.src=u;
   });
 }
+$('payReceiptFile').addEventListener('change',async function(){
+  var f=this.files&&this.files[0];
+  if(!f)return;
+  toast('بنرفع صورة التحويل…');
+  try{
+    var blob=await shrinkImg(f);
+    var cid=(PENDING&&PENDING.caseId)||(CASE&&CASE.id)||'';
+    var path=(cid||'pay')+'-'+Date.now()+'.jpg';
+    var r=await sf(SB+'/storage/v1/object/receipts/'+path,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
+    if(!r.ok)throw new Error('up');
+    var url=SB+'/storage/v1/object/public/receipts/'+path;
+    if(cid){try{await sf(SB+'/rest/v1/cases?id=eq.'+encodeURIComponent(cid),{method:'PATCH',headers:Object.assign({'Prefer':'return=minimal'},H),body:JSON.stringify({receipt_url:url,payment_claimed:true})});}catch(e){}}
+    if($('payState'))$('payState').textContent='التحويل اتسجل ✓';
+    toast('التحويل اتسجل ✓');
+    $('payDone').click();
+  }catch(e){
+    toast('مش قادرين نرفع الصورة — جرّب تاني');
+  }
+});
 $('receiptFile').addEventListener('change',async function(){
   var f=this.files&&this.files[0];
   if(!f||!CASE)return;
