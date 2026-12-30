@@ -1298,6 +1298,7 @@ function paintPay(){
   $('payNote').textContent=isRoom?'قاعة الشلة: تدفع مرة واحدة، ويطلع كود واحد يدخل بيه الكل ببلاش.':'الكارت المختوم بيتنزّل بعد المحضر. القضية والتصويت ببلاش.';
   $('payRef').textContent=((CASE&&CASE.ref_code)||REF||'—');
   $('payDone').textContent=isRoom?'القاعة':'الكارت';
+  try{BACKMAP.vPay=(PENDING&&PENDING.kind==='permit')?'vVerdict':(isRoom?'vRoom':'vCreate');}catch(e){}
   if($('btnSendReceipt')){
     $('btnSendReceipt').onclick=function(){
       var f=$('payReceiptFile'); if(f)f.click();
