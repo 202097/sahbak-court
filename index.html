@@ -448,7 +448,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <button class="btn b-line" id="btnInnocent">بريء</button>
       </div>
       <button class="btn b-line" id="btnCardPreview" style="font-size:12.5px">الكارت</button>
-      <button class="btn b-line" id="btnCloseCase" hidden style="font-size:12.5px">اقفل</button>
+      <button class="btn b-line b-sm" id="btnCloseCase" hidden style="font-size:12px;min-height:38px">اقفل الجلسة</button>
     </div>
   </section>
 
@@ -494,8 +494,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <div class="cline" id="cLine">—</div>
       </div>
       <div class="cardbtns">
-        <button class="cbtndark" id="btnCardNew">جديدة</button>
-        <button class="cbtngold" id="btnRestamp">الختم</button>
+        <button class="cbtngold" id="btnRestamp" style="grid-column:1/-1">الختم</button>
       </div>
       <div class="chipslbl">تفاعل المصوّتين · اضغط لتجربة الإحساس</div>
       <div class="chipsrow" id="reactChips"></div>
@@ -515,7 +514,6 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <button class="btn b-line b-sm" id="btnDownload">حمّل</button>
       </div>
       <div class="two">
-        <button class="btn b-line b-sm" id="btnNewCase2">جديدة</button>
         <button class="btn b-line b-sm" id="btnHome2">الرئيسية</button>
       </div>
     </div>
@@ -842,6 +840,7 @@ if($('btnGoneRetry'))$('btnGoneRetry').onclick=function(){if(LAST_CASE_ID)startC
 if($('btnCardPreview'))$('btnCardPreview').onclick=function(){ if(CASE) showVerdict(); };
 if($('btnCloseCase'))$('btnCloseCase').onclick=async function(){
   if(!CASE)return;
+  if(!confirm('تقفل الجلسة وتنزّل الحكم؟'))return;
   try{await Data.closeCase(CASE.id);}catch(e){}
   CASE.closes_at=new Date(nowMs()-1000).toISOString();
   showVerdict();
@@ -1089,7 +1088,7 @@ async function loadHome(){
   }catch(e){$('homeCase').hidden=true;}
 }
 $('btnNewCase').addEventListener('click',function(){openCreate();});
-$('btnNewCase2').addEventListener('click',function(){openCreate();});
+if($('btnNewCase2'))$('btnNewCase2').addEventListener('click',function(){openCreate();});
 $('btnHome2').addEventListener('click',function(){go('vHome');loadHome();});
 $('btnRoom').addEventListener('click',function(){startRoom();});
 $('btnGroup').addEventListener('click',function(){go('vGroup');loadGroup();});
@@ -1903,7 +1902,7 @@ function showVerdict(){
   document.title=word+' — محكمة الشلة';
 }
 $('btnRestamp').addEventListener('click',function(){dropStamp();});
-$('btnCardNew').addEventListener('click',function(){openCreate();});
+if($('btnCardNew'))$('btnCardNew').addEventListener('click',function(){openCreate();});
 $('btnExecuted').addEventListener('click',async function(){
   if(!CASE)return;
   var b=this; b.disabled=true;
