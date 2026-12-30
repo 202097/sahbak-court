@@ -1,22 +1,23 @@
-const MODELS = ['gemini-2.0-flash', 'gemini-1.5-flash'];
+const MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   if (req.method === 'OPTIONS') { res.status(204).end(); return; }
-  if (req.method !== 'POST') { res.status(405).json({ ok: false }); return; }
+  if (req.method !== 'POST') { res.status(405).json({ ok: false, reason: 'method' }); return; }
 
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const text = ((body && body.text) || '').toString()
     .replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
-  if (!text) { res.status(400).json({ ok: false }); return; }
+  if (!text) { res.status(400).json({ ok: false, reason: 'empty' }); return; }
 
   const key = process.env.GEMINI_KEY;
-  if (!key) { res.status(200).json({ ok: false, text }); return; }
+  if (!key) { res.status(200).json({ ok: false, text, reason: 'no_key_in_env' }); return; }
 
   const prompt = 'انت كاتب محضر في "محكمة الصحاب" بين أصحاب في مصر. حوّل الجملة دي لتهمة قضائية مضحكة بأسلوب قاضي مصري ساخر: سطر واحد، أقصى حاجة ٨٥ حرف، من غير علامات تنصيص ومن غير إيموجي ومن غير أي شرح. الجملة: ' + text;
+  const reasons = [];
 
   for (const m of MODELS) {
     try {
@@ -25,16 +26,23 @@ module.exports = async (req, res) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 1, maxOutputTokens: 160 }
+          generationConfig: { temperature: 1, maxOutputTokens: 200 }
         })
       });
-      if (!r.ok) continue;
+      if (!r.ok) {
+        const t = await r.text();
+        reasons.push(m + ' ' + r.status + ' ' + t.slice(0, 100).replace(/\s+/g, ' '));
+        continue;
+      }
       const j = await r.json();
       const parts = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
       const out = parts.map(p => p.text || '').join(' ')
         .replace(/["«»"'`]/g, '').replace(/\s+/g, ' ').trim();
       if (out) { res.status(200).json({ ok: true, text: out.slice(0, 90), model: m }); return; }
-    } catch (e) {}
+      reasons.push(m + ' empty');
+    } catch (e) {
+      reasons.push(m + ' threw ' + String(e && e.message || e).slice(0, 80));
+    }
   }
-  res.status(200).json({ ok: false, text });
+  res.status(200).json({ ok: false, text, reason: reasons.join(' | ').slice(0, 200) });
 };
