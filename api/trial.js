@@ -34,14 +34,18 @@ module.exports = async (req, res) => {
 
   for (const m of MODELS) {
     try {
+      const ctl = new AbortController();
+      const tm = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, 12000);
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + key, {
         method: 'POST',
+        signal: ctl.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { temperature: 1, maxOutputTokens: 200 }
         })
       });
+      clearTimeout(tm);
       if (!r.ok) {
         const t = await r.text();
         reasons.push(m + ' ' + r.status + ' ' + t.slice(0, 100).replace(/\s+/g, ' '));
