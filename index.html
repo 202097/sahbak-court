@@ -508,6 +508,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
     <div class="dock">
       <label class="btn b-line b-sm" id="btnReceipt" style="cursor:pointer">إيصال<input type="file" accept="image/*" id="receiptFile" hidden></label>
       <button class="btn b-accent" id="btnExecuted">نفّذت ✓</button>
+      <button class="btn b-accent" id="btnGoVote" hidden>صوّت</button>
       <button class="btn b-accent" id="btnPayCard">الكارت</button>
       <div id="cardShareWrap" hidden>
         <button class="btn b-wa" id="btnShareCard">شارك</button>
@@ -1848,7 +1849,8 @@ function showVerdict(){
   if($('btnPayCard')){$('btnPayCard').hidden=(stage!=='pay'); $('btnPayCard').textContent='المحضر'; $('btnPayCard').onclick=openPay;}
   if($('payInline')){$('payInline').hidden=(stage!=='pay'); $('payInline').onclick=openPay;}
   try{
-    var cb=document.querySelector('#vVerdict .cardbtns'); if(cb)cb.style.display=(stage==='wheel'||stage==='pay')?'none':'';
+    var cb=document.querySelector('#vVerdict .cardbtns'); if(cb)cb.style.display=(stage==='card')?'':'none';
+    if($('btnGoVote')){$('btnGoVote').hidden=(stage!=='pending'); $('btnGoVote').onclick=function(){go('vCase');};}
     var cr=$('reactChips'); if(cr)cr.style.display=(stage==='wheel'||stage==='pay')?'none':'';
     var cl=document.querySelector('#vVerdict .chipslbl'); if(cl)cl.style.display=(stage==='wheel'||stage==='pay')?'none':'';
     var cw=$('cardShareWrap'); if(cw)cw.style.display=(stage==='card')?'':'none';
