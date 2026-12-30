@@ -1348,9 +1348,11 @@ function showCode(o){
   };
   $('btnWa').onclick=function(){
     var num=(o&&o.wa)||(PENDING&&PENDING.wa)||'';
-    var url='https://wa.me/'+(num||'')+'?text='+encodeURIComponent(txt);
-    var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener';
-    document.body.appendChild(a); a.click(); a.remove();
+    var body=(txt||'').replace(/^\s+|\s+$/g,'');
+    var url='https://wa.me/'+(num?num+'?text=':'?text=')+encodeURIComponent(body);
+    var w=null;
+    try{w=window.open(url,'_blank');}catch(e){}
+    if(!w){try{location.href=url;}catch(e){}}
   };
   $('btnOpenCase').onclick=function(){location.href=isRoom?(base+'?room='+code):(base+'?c='+o.id);};
   go('vCode');
