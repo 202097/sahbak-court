@@ -427,6 +427,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <button class="btn b-accent" id="btnGuilty">مذنب</button>
         <button class="btn b-line" id="btnInnocent">بريء</button>
       </div>
+      <button class="btn b-line" id="btnCardPreview" style="font-size:12.5px">الكارت</button>
       <button class="btn b-line" id="btnCloseCase" hidden style="font-size:12.5px">اقفل</button>
     </div>
   </section>
@@ -818,6 +819,7 @@ function goBack(){
 }
 if($('btnGoneNew'))$('btnGoneNew').onclick=function(){location.href=base;};
 if($('btnGoneRetry'))$('btnGoneRetry').onclick=function(){if(LAST_CASE_ID)startCase(LAST_CASE_ID);else location.reload();};
+if($('btnCardPreview'))$('btnCardPreview').onclick=function(){ if(CASE) showVerdict(); };
 if($('btnCloseCase'))$('btnCloseCase').onclick=async function(){
   if(!CASE)return;
   try{await Data.closeCase(CASE.id);}catch(e){}
