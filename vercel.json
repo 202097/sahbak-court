@@ -1,8 +1,13 @@
 {
-  "rewrites": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
     {
-      "source": "/c/:code",
-      "destination": "/index.html"
+      "src": "/c/(?<code>[A-Za-z0-9_-]{3,16})",
+      "dest": "/api/case-page?room=$code"
+    },
+    {
+      "src": "/",
+      "dest": "/api/case-page"
     }
   ]
 }

@@ -3,24 +3,33 @@
 آخر تحديث: ٣١ ديسمبر ٢٠٢٦.
 
 ## الموقع والريبو
-- الحي: https://sahbak-court.vercel.app/
-- الريبو: `202097/sahbak-court` (public). Vercel بينشر أوتوماتيك من `main` بعد ~٣٠ ثانية.
-- الملف الأساسي في الشغل: `master.html` (ملف واحد فيه HTML+CSS+JS). اللي بينشر هو نفسه بس باسم `index.html`:
-  ارفع `master.html` → `index.html` عبر GitHub Contents API (GET sha ثم PUT base64)، وبعدها اتأكد بـcurl بـcache-buster.
-- `api/defense.js` و`api/trial.js`: Vercel Functions بتستخدم `GEMINI_KEY` من إعدادات Vercel (المفتاح مش موجود في الكلاينت).
-- `penalties.json` = قايمة العقوبات للمراجعة (٥٠ عادية + ٢٣ قاسية). الپول الفعلي مدموج جوّه `master.html`، فالملف ده مرجع مش مصدر تشغيل.
+- الموقع الأساسي: https://sahbak-court.vercel.app/.
+- المرآة الثانوية: https://202097.github.io/sahbak-court/.
+- الريبو: `202097/sahbak-court` (public). Vercel ينشر تلقائيًا من `main`.
+- ملف التطبيق المنشور: `index.html` (HTML+CSS+JS في ملف واحد). ارفع نفس الملف عبر GitHub ثم تحقق من commit والنسختين اللايف.
+- `api/defense.js` و`api/trial.js`: Vercel Functions تستخدم `GEMINI_KEY` من إعدادات Vercel.
+- `penalties.json` مرجع؛ قائمة العقوبات الفعلية موجودة داخل `index.html`.
+
+## معاينات الروابط (Open Graph)
+- `lib/og.js` طبقة مستقلة لجلب بيانات القضية من Supabase وتكوين العنوان والوصف، و`api/case-page.js` محول Vercel الذي يحقن الوسوم في HTML قبل إرساله. روابط القضايا التي يطلعها التطبيق تستخدم `SHARE_BASE` إلى المضيف الأساسي `https://sahbak-court.vercel.app/` بصيغة `/?c=<case-id>`؛ و`API_BASE` يرسل طلبات الوظائف من مرآة GitHub Pages إلى Vercel.
+- صيغة القضية وهي مفتوحة: العنوان «{المتهم} متهم: {التهمة}»؛ الوصف «الشلة بتصوّت دلوقتي — مذنب ولا بريء؟ والعقوبة المقترحة {العقوبة}. ادخل صوتك قبل ما الحكم يطلع.» عند إغلاق القضية مع تصويت، العنوان يوضح النتيجة والوصف «شوف الحكم، واعمل قضية على صاحبك.» لو أغلقت بلا أصوات، نوضح أن الملف اتقفل لعدم كفاية الأدلة.
+- في `vercel.json` استخدمنا `routes` صريحة لمساري `/` و`/c/:code` بدل `rewrites`: وجود `index.html` قد يجعل Vercel يقدم الملف الثابت قبل تطبيق rewrite. وظيفة المعاينة تقرأ `/index.html` ثم تحقن الوسوم في HTML الأولي.
+- الصفحة الرئيسية لها معاينة عامة. صورة المعاينة PNG عامة بمقاس 1200×630؛ نص القضية يتغير حسب القضية، والصورة لا تحمل اسم المتهم. Snapchat ينشر UA للمعاينة ويذكر أن التخزين المؤقت 30 دقيقة، لكنه لا يحدد مقاس صورة؛ لذلك لا تغيّر المقاس دون اختبار.
+- GitHub Pages مرآة ثابتة، ومعاينتها تبقى عامة. لا يمكنها تكوين بيانات قضية من قاعدة البيانات في HTML الأولي دون وظيفة على الحافة. توجيه روابط القضايا على Vercel الأساسي يحافظ على المعاينة الخاصة.
+- لو انتقلت الاستضافة إلى Cloudflare Pages، انقل محول الطلب فقط إلى Pages Function على `/` (والمسار عند الحاجة)، واترك تكوين النص والبيانات في `lib/og.js` مستقلًا. الوظيفة تقرأ ملف التطبيق عبر `env.ASSETS.fetch()`، وتحقن `og:title`, `og:description`, `og:url`, و`og:image` في `<head>` باستخدام HTMLRewriter قبل إعادة الاستجابة. اضبط الأصل العام إلى دومين Cloudflare، وحدّث `SITE_ORIGIN` و`API_BASE` و`SHARE_BASE` إلى الدومين الجديد؛ أبقِ الروابط ذات `?c=` على نفس صيغة التطبيق. أنشئ `_routes.json` ليستدعي الوظائف لمسارات المعاينة فقط ويستثني الأصول الثابتة لتجنب استدعاء Function لكل صورة وملف.
+- المراجع الرسمية: https://developers.snap.com/robots ، https://developers.cloudflare.com/pages/functions/get-started/ ، https://developers.cloudflare.com/pages/functions/routing/ ، https://developers.cloudflare.com/pages/functions/api-reference/ ، https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/ .
 
 ## إزاي تخلّي المظاريف هي الافتراضية بدل العجلة
-في `master.html` (حوالي سطر ١٣٠٨):
+في `index.html` (حوالي سطر ١٣٢٣):
 
 ```js
-var PEN_MODE='wheel';   /* 'wheel' أو 'envelopes' — غيّرها من هنا أو من اللينك ?pen=envelopes */
+var PEN_MODE='envelopes';   /* 'wheel' أو 'envelopes' — غيّرها من هنا أو من اللينك ?pen=envelopes */
 ```
 
-- غيّر `'wheel'` لـ`'envelopes'` وادفع الملف. خلاص، المظاريف تبقى هي طريقة كشف العقوبة الوحيدة في الفلو الحقيقي.
-- للتجربة السريعة من غير نشر: افتح `?pen=envelopes` (اللينك بيغلب الفلاج).
-- بعد ما تتأكد إن المظاريف شغالة لايف: شيل كود العجلة نفسه — `#vwheelWrap` في `vVerdict` والدالة اللي بترسم العجلة، ومسار `PEN_MODE==='wheel'` في `paintVerdict`/`showPenalty`.
-- ملاحظة من بودا: **متنزلش المظاريف لايف غير لما بودا يوافق على السكرين**.
+- الافتراضي المنشور هو المظاريف. كود العجلة محفوظ كما طلب بودا، ولا تغيّره إلا بطلب منفصل.
+- للتجربة السريعة: افتح `?pen=envelopes` أو `?pen=wheel`؛ قيمة اللينك تتغلب على الافتراضي.
+- كود العجلة ما زال موجودًا؛ التغيير اقتصر على جعل المظاريف هي الوضع الافتراضي.
+- تم نشر المظاريف بعد موافقة بودا وطلبه النشر.
 
 ## مفتاح صفحة الإدارة
 - الصفحة مخفية على `?admin=1`، فيها خانة «المفتاح» (`#adminToken`).
@@ -30,7 +39,7 @@ var PEN_MODE='wheel';   /* 'wheel' أو 'envelopes' — غيّرها من هنا
 - الجدول مش مقروء بالمفتاح العام (الصلاحيات على service_role/postgres بس)، فالمفتاح مش بيتسرّب من المتصفح.
 
 ## الداتابيز (Supabase)
-مشروع: `wehjuasiqbesrnnvlbjx`. المفتاح العام (anon) مدموج جوّه `master.html` في `var KEY='...'` و`var SB='...'`.
+مشروع: `wehjuasiqbesrnnvlbjx`. المفتاح العام (anon) مدموج جوّه `index.html` في `var KEY='...'` و`var SB='...'`.
 
 الجداول المهمة:
 - `cases` — القضية: `id`, `num`, `accused`, `accused_name`, `creator_name`, `charge`, `penalty`, `penalty_brand`, `status` (live/closed/pending), `group_code`, `room_id`, `happened_at`, `place`, `witness`, `closes_at`, `created_at`, `payment_claimed`, `payment_verified`, `txref`, `executed`, `receipt_url`, `exec_video_url`.
