@@ -1305,7 +1305,7 @@ $('chargeInp').addEventListener('input',function(){
   $('chargeCount').textContent=ar(this.value.length)+' / ٩٠';
 });
 /* العقوبات: عدّل القايمة من البلوك <script id="penList"> فوق — كل عقوبة {full, short} */
-var PEN_MODE='wheel';   /* 'wheel' أو 'envelopes' — غيّرها من هنا أو من اللينك ?pen=envelopes */
+var PEN_MODE='envelopes';   /* 'wheel' أو 'envelopes' — غيّرها من هنا أو من اللينك ?pen=envelopes */
 try{var _pm=new URLSearchParams(location.search).get('pen'); if(_pm==='wheel'||_pm==='envelopes')PEN_MODE=_pm;}catch(e){}
 var envBusy=false;
 function paintPickMode(){
