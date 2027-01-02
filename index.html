@@ -2369,8 +2369,8 @@ function showVerdict(){
   }catch(e){}
   try{
     var guiltNow=(v.kind==='guilty'||v.kind==='tie');
-    if($('btnReceipt'))$('btnReceipt').style.display=(guiltNow&&stage==='card'&&mine)?'':'none';
-    if($('btnExecuted'))$('btnExecuted').style.display=(guiltNow&&stage==='card'&&mine)?'':'none';
+    if($('btnReceipt'))$('btnReceipt').style.display='none';
+    if($('btnExecuted'))$('btnExecuted').style.display='none';
     if($('btnExecVideo'))$('btnExecVideo').style.display=(guiltNow&&stage==='card'&&mine&&!CASE.exec_video)?'':'none';
     paintExecVideo(stage);
     padView();
