@@ -1226,6 +1226,13 @@ var Data=(function(){
       var v=await j('votes?select=case_id&limit=5000');
       return {cases:c||[],votes:(v||[]).length};
     },
+    profile:async function(name){
+      return [
+        {id:'p1',accused:name,creator_name:'فلان',penalty:'يجيب كشري للقعدة',executed:true,status:'closed',closes_at:'2020-01-01T00:00:00Z'},
+        {id:'p2',accused:name,creator_name:'حد',penalty:'يعزم الشلة على عصير',executed:false,status:'closed',closes_at:'2020-01-01T00:00:00Z'},
+        {id:'p3',accused:'علان',creator_name:name,penalty:null,executed:false,status:'live',closes_at:'2030-01-01T00:00:00Z'}
+      ];
+    },
     record:async function(){
       var iso=new Date().toISOString();
       try{return await j('cases?select=accused,executed,closes_at&closes_at=lt.'+iso+'&limit=500');}
