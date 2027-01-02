@@ -294,7 +294,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
     <div class="body tight">
       <div class="eyebrow">قضية جديدة · ٣٠ ثانية</div>
       <h1 style="font-size:31px;margin-bottom:10px">مين هتحاكم؟</h1>
-      <button type="button" id="btnRandom" class="btn b-line b-sm" style="margin-bottom:14px">عشوائية</button>
+      <button type="button" id="btnRandom" class="btn b-line b-sm" style="margin-bottom:14px">عشوائي</button>
       <form id="createForm" novalidate>
         <div class="two" style="gap:10px">
           <div class="fld" style="margin:0">
@@ -309,7 +309,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <div class="fld">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
             <label class="lbl" for="chargeInp" style="margin:0">التهمة</label>
-            <button type="button" id="btnDraft" class="btn b-line" style="padding:5px 12px;font-size:11px;min-height:0;width:auto">صياغة</button>
+            <button type="button" id="btnDraft" class="btn b-line" style="padding:5px 12px;font-size:11px;min-height:0;width:auto">اكتبهالي</button>
           </div>
           <textarea class="inp" id="chargeInp" maxlength="90" rows="2" placeholder="اكتب اللي بيعمله…"></textarea>
           <p class="hintline" id="chargeCount" style="text-align:left">٠ / ٩٠</p>
@@ -379,9 +379,9 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <h1 id="payAmount" style="font-size:32px;margin:6px 0 2px;color:#141312">رسوم المحضر: ١ جنيه</h1>
         <p id="payNote" style="font-size:12.5px;line-height:1.8;color:#5d5749;margin:0">الكارت المختوم بيتنزّل بعد المحضر.</p>
         <div style="margin-top:12px;border-top:1px dashed #b9ad93;padding:10px 0 14px;font-size:12px;color:#5d5749">
-          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>التصريح</span><b id="payRef2" style="color:#141312">٢٤ ساعة</b></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>المحضر</span><b id="payRef2" style="color:#141312">٢٤ ساعة</b></div>
           
-          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>الوسيلة</span><b style="color:#141312">فودافون كاش / إنستاباي</b></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>الطريقة</span><b style="color:#141312">فودافون كاش / إنستاباي</b></div>
         </div>
         <div style="position:absolute;left:12px;bottom:2px;border:2px dashed #c81e1e;color:#c81e1e;border-radius:7px;padding:3px 8px;font-family:var(--naskh);font-weight:700;font-size:11px;transform:rotate(-7deg);opacity:.7">محضر</div>
       </div>
@@ -397,7 +397,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <div class="panel" style="margin-top:6px">
         <div class="prow"><span>كود القضية</span><b id="payRef" style="letter-spacing:.16em;direction:ltr">—</b></div>
         <div class="prow"><span id="payWhat">محضر الكارت</span><b id="payAmount2">١ جنيه</b></div>
-        <div class="prow"><span>الوسيلة</span><b>إنستاباي / فودافون كاش</b></div>
+        <div class="prow"><span>الطريقة</span><b>إنستاباي / فودافون كاش</b></div>
         <div class="prow"><span>الحالة</span><b id="payState">مستنيين التحويل</b></div>
       </div>
       <p class="small" id="payMsg" style="min-height:18px"></p>
@@ -441,12 +441,12 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
   <!-- ============ S4 case ============ -->
   <section class="view" id="vCase">
     <div class="body tight">
-      <div class="eyebrow">قضية اليوم · الدائرة الاجتماعية</div>
+      <div class="eyebrow">قضية اليوم · محكمة الشلة</div>
       <div class="loadingBox" id="caseLoading" role="status"><span class="spin"></span><span>بنفتح ملف القضية…</span></div>
       <div id="caseGone" hidden style="text-align:center;padding:30px 4px 10px">
         <div style="font-size:46px;line-height:1;opacity:.9">⚖️</div>
         <h2 id="goneTitle" style="font-size:25px;margin:14px 0 8px">القضية دي مش موجودة</h2>
-        <p id="goneMsg" class="small" style="max-width:310px;margin:0 auto 22px;font-size:14px;line-height:1.8">يمكن اللينك ناقص أو القضية اتشالت. اطلب اللينك تاني من صاحب القضية، أو ابدأ واحدة جديدة.</p>
+        <p id="goneMsg" class="small" style="max-width:310px;margin:0 auto 22px;font-size:14px;line-height:1.8">يمكن اللينك ناقص أو القضية اتشالت. اطلب من صاحب القضية يبعته تاني، أو اعمل قضية جديدة.</p>
         <button class="btn b-line" id="btnGoneRetry" hidden style="max-width:280px;margin:0 auto 10px">جرّب تاني</button>
         <button class="btn b-accent" id="btnGoneNew" style="max-width:280px;margin:0 auto">قضية</button>
       </div>
@@ -459,9 +459,9 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <div class="panel" style="margin-top:14px">
         <div class="prow"><span>الجلسة</span><b id="caseTimer">—</b></div>
         <p class="small" id="noVotesLine" hidden style="margin:6px 0 2px;color:var(--muted);font-size:11.5px">لسه الجلسة شغالة — مستنيين أصوات الشلة.</p>
-        <div class="prow"><span>المحلفين</span><b id="caseCount">٠ صوّتوا</b></div>
+        <div class="prow"><span>اللي صوّتوا</span><b id="caseCount">٠ صوّتوا</b></div>
         <div class="prow"><span>رقم القضية</span><b id="caseNo">—</b></div>
-        <div class="prow" id="payRow" hidden><span>الدفع</span><b style="color:var(--ac)">قيد المراجعة اليدوية</b></div>
+        <div class="prow" id="payRow" hidden><span>الدفع</span><b style="color:var(--ac)">مستنية مراجعة بإيد</b></div>
       </div>
       <div id="juryWrap" hidden style="margin-top:16px">
         <div class="lbl">اللي حكموا</div>
@@ -524,14 +524,14 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <div class="vcard" id="vcard">
         <div class="hazard"></div>
         <div class="ctop">
-          <div class="ccourt"><b>محكمة الصحاب</b><span>حكم واجب النفاذ في الشلة</span></div>
+          <div class="ccourt"><b>محكمة الصحاب</b><span>حكم لازم يتنفذ في الشلة</span></div>
           <div class="cbadge" id="cBadge">قضية رقم —</div>
         </div>
         <div class="cacc">المتهم: <b id="cAccused">—</b></div>
         <div class="ccharge" id="cCharge">—</div>
         <div class="cstampwrap"><div class="cstamp" id="cStamp">مذنب</div><div class="cstamp rep" id="cRep" hidden>عائد</div></div>
         <div class="cdiv"></div>
-        <div class="cdec">قرار المحكمة</div>
+        <div class="cdec">كلمة المحكمة</div>
         <div class="cline" id="cLine">—</div>
       </div>
       <div class="cardbtns">
@@ -542,7 +542,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <div id="execVideoWrap" hidden style="margin:12px 0 0">
         <video id="execVideo" controls playsinline preload="metadata" style="width:100%;border-radius:14px;background:#000;display:block"></video>
       </div>
-      <div class="chipslbl">تفاعل المصوّتين · اضغط لتجربة الإحساس</div>
+      <div class="chipslbl">تفاعل المصوّتين · دوس تجرب الإحساس</div>
       <div class="chipsrow" id="reactChips"></div>
       <p class="vwhy" id="verdictWhy" style="margin-top:16px"></p>
       <div class="counts"><span>مذنب <b id="vG">٠</b></span><span>بريء <b id="vI">٠</b></span><span id="vState">—</span></div>
@@ -574,15 +574,15 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <div id="roomError" hidden style="text-align:center;padding:24px 4px">
         <div style="font-size:42px;line-height:1;opacity:.9">⚖️</div>
         <h2 style="font-size:24px;margin:12px 0 8px">القاعة دي مش موجودة</h2>
-        <p class="small" style="max-width:300px;margin:0 auto">راجع كود القاعة أو اطلب اللينك تاني من صاحبها.</p>
+        <p class="small" style="max-width:300px;margin:0 auto">شوف كود القاعة تاني، أو اطلب اللينك من صاحبها.</p>
       </div>
       <div id="roomSetup">
         <p class="lede">القاعة للجروب كله: تدفع مرة واحدة، ويطلع كود واحد يدخلوا بيه ببلاش.</p>
-        <div class="lbl" style="margin-top:18px">عدد الأشخاص</div>
+        <div class="lbl" style="margin-top:18px">الشلة كام واحد</div>
         <div class="sizegrid" id="sizeGrid"></div>
         <div class="total" id="roomTotal">٤ أشخاص = ٤ جنيه<small>١ جنيه × ٤ · مرة واحدة</small></div>
         <div class="panel" style="margin-top:18px">
-          <div class="prow"><span>الرسم</span><b>١ جنيه × عدد الأشخاص</b></div>
+          <div class="prow"><span>الدفع</span><b>١ جنيه × عدد الأشخاص</b></div>
           <div class="prow"><span>الكود</span><b>واحد للجروب كله</b></div>
           <div class="prow"><span>الدخول</span><b>ببلاش للكل</b></div>
         </div>
@@ -655,7 +655,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <h1 style="font-size:30px;margin-bottom:6px">السجل</h1>
       <div class="panel" style="margin-top:14px">
         <div class="prow"><span>أكبر مجرم في الشلة</span><b id="recTop">—</b></div>
-        <div class="prow"><span>المقياس</span><b>أحكام متنفَّذتش</b></div>
+        <div class="prow"><span>الحساب</span><b>أحكام متنفَّذتش</b></div>
       </div>
       <div class="loadingBox" id="recLoading" role="status" hidden><span class="spin"></span><span>بنحمّل السجل…</span></div>
       <div class="panel" id="recList" style="margin-top:14px"></div>
@@ -669,12 +669,12 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
   <!-- ============ S12 report ============ -->
   <section class="view" id="vReport">
     <div class="body tight">
-      <div class="eyebrow">إبلاغ · حذف</div>
+      <div class="eyebrow">بلّغ · امسح</div>
       <h1 style="font-size:30px;margin-bottom:6px">فيه حاجة غلط؟</h1>
-      <p class="lede">لو القضية فيها إساءة حقيقية أو بيانات حد، ابلّغ وهنشوفها ونشيلها.</p>
+      <p class="lede">لو القضية فيها إساءة حقيقية أو بيانات حد، قوللنا وهنشوفها ونشيلها.</p>
       <div class="chips" id="repChips" style="margin-top:16px"></div>
       <div class="fld" style="margin-top:12px">
-        <label class="lbl" for="repText">تفاصيل <span style="color:#5f5c58">· اختياري</span></label>
+        <label class="lbl" for="repText">اكتب إيه <span style="color:#5f5c58">· اختياري</span></label>
         <textarea class="inp" id="repText" maxlength="200" rows="3" placeholder="اكتب اللي حصل"></textarea>
       </div>
       <p class="small ac" id="repMsg" style="min-height:18px"></p>
@@ -708,7 +708,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
   </section>
 
   <div class="foot">
-    محاكمة كوميدية بين أصحاب — مش محكمة حقيقية · <a href="#" id="footReport">إبلاغ عن قضية</a><br>
+    محاكمة كوميدية بين أصحاب — مش محكمة حقيقية · <a href="#" id="footReport">قوللنا على قضية</a><br>
     <a href="#" id="footDefend">انت المتهم؟</a> · <a href="#" id="footRecord">السجل</a> · <span id="footUrl" dir="ltr" style="font-size:10px"></span>
   </div>
 </div>
@@ -719,11 +719,11 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
   <div style="width:100%;max-width:330px;background:#efe6d6;color:#141312;border-radius:14px;padding:20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.55);position:relative">
     <div style="height:10px;background:repeating-linear-gradient(45deg,#141312 0 10px,#d4a024 10px 20px);border-radius:3px;margin:-12px -6px 14px"></div>
     <div style="font-family:var(--kufi);font-size:10px;letter-spacing:.18em;color:#6b6456">محكمة الصحاب · إيصال محضر</div>
-    <h2 style="font-size:22px;margin:8px 0 4px;color:#141312">المحضر ختم قضيتك</h2>
+    <h2 style="font-size:22px;margin:8px 0 4px;color:#141312">محضرك اتختم</h2>
     <div style="border-top:1px dashed #b9ad93;margin:10px 0;padding-top:10px;font-size:12.5px;color:#5d5749">
       <div style="display:flex;justify-content:space-between;padding:3px 0"><span>القضية</span><b id="rcCase" style="color:#141312">—</b></div>
       <div style="display:flex;justify-content:space-between;padding:3px 0"><span>التاريخ</span><b id="rcDate" style="color:#141312">—</b></div>
-      <div style="display:flex;justify-content:space-between;padding:3px 0"><span>التصريح</span><b style="color:#141312">ساري ٢٤ ساعة</b></div>
+      <div style="display:flex;justify-content:space-between;padding:3px 0"><span>المحضر</span><b style="color:#141312">صالح ٢٤ ساعة</b></div>
     </div>
     <div style="position:absolute;left:16px;top:78px;border:2px dashed #c81e1e;color:#c81e1e;border-radius:8px;padding:4px 9px;font-family:var(--naskh);font-weight:700;font-size:12px;transform:rotate(-7deg);opacity:.8">مدفوع</div>
     <button class="btn b-accent" id="rcClose" style="margin-top:14px;background:#141312;color:#efe6d6">تمام</button>
@@ -734,9 +734,9 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
   <div class="seal">عدل<br>مؤقت</div>
   <div class="sname">محكمة الشلة</div>
   <div class="ssub">افتح</div>
-  <div style="margin-top:14px;font-family:var(--sans);font-size:11.5px;color:#8b867c">جاري استدعاء المحكمة…</div>
+  <div style="margin-top:14px;font-family:var(--sans);font-size:11.5px;color:#8b867c">بنجهز المحكمة…</div>
 </div>
-<script id="penList" type="application/json">{"normal":[{"full":"يدفع العشا الجاي","short":"عشا"},{"full":"يجيب حلويات للشلة","short":"حلويات"},{"full":"يعمل القهوة للقعدة الجاية","short":"قهوة"},{"full":"ممنوع يتكلم في الجروب ٢٤ ساعة","short":"سكوت جروب"},{"full":"يغسل عربية الشلة","short":"غسيل عربية"},{"full":"يشتري شاي لكل الشلة","short":"شاي للشلة"},{"full":"يطلب أكل للشلة على حسابه","short":"أكل للشلة"},{"full":"يعمل مشوار لأي حد في الشلة","short":"مشوار"},{"full":"يقف على راسه ١٠ ثواني","short":"وقفة"},{"full":"يغني أغنية كاملة في الفويس","short":"فويس غنا"},{"full":"يعمل ستوري اعتذار","short":"ستوري اعتذار"},{"full":"يكتب بوست «أنا غلطت»","short":"بوست اعتذار"},{"full":"يصور فيديو رقص ١٥ ثانية","short":"رقصة ١٥ث"},{"full":"يدفع توك توك لكل الشلة","short":"توك توك"},{"full":"يجيب فطار للشلة","short":"فطار"},{"full":"يشيل موبايلات الشلة ساعة","short":"موبايلات"},{"full":"يعمل سيلفي مع غريب","short":"سيلفي غريب"},{"full":"يبعت رسالة اعتذار لآخر حد زعّله","short":"رسالة اعتذار"},{"full":"يمسح أرضية المكان","short":"مسح أرضية"},{"full":"يرتب الكنب والوسايد","short":"ترتيب"},{"full":"يجيب مياه لكل الشلة","short":"مياه"},{"full":"يدفع الحساب النهاردة","short":"الحساب"},{"full":"يعمل شاي بالنعناع للكل","short":"شاي نعناع"},{"full":"يغسل الكوبايات","short":"كوبايات"},{"full":"يطبخ حاجة للشلة","short":"طبخة"},{"full":"يشتري فاكهة للقعدة","short":"فاكهة"},{"full":"يجيب بسبوسة","short":"بسبوسة"},{"full":"يقرأ صفحة من كتاب بصوت عالي","short":"قراءة"},{"full":"يعمل مقابلة وهمية مع نفسه","short":"مقابلة"},{"full":"يقلد صوت حد في الشلة","short":"تقليد"},{"full":"يشرح تهمته بالإنجليزي","short":"إنجليزي"},{"full":"يكتب قصيدة ٤ سطور","short":"قصيدة"},{"full":"يعمل ١٠ پوش أب","short":"پوش أب"},{"full":"يجري حوالين العمارة","short":"جري"},{"full":"يمشي ٢٠ دقيقة مشي سريع","short":"مشي"},{"full":"يصعد السلم بدل الأسانسير يوم","short":"سلم"},{"full":"ينام قبل ١٢ بالليل يوم","short":"نوم بدري"},{"full":"يصحى ٧ الصبح ويبعت صورة","short":"صورة صحيان"},{"full":"يبعت صورة فطاره للشلة","short":"فطار صورة"},{"full":"يعمل جدول أسبوعه ويصوره","short":"جدول"},{"full":"يرتب الديسك ويمسح الشاشة","short":"ترتيب ديسك"},{"full":"يبعت ٥ كومنتات لطيفة لأصحابه","short":"كومنتات"},{"full":"يتصل بحد من عيلته يسلم عليه","short":"مكالمة عيلة"},{"full":"يعمل خير لحد غريب ويمشي","short":"خير"},{"full":"يتبرع بجزء من مصروفه","short":"تبرع"},{"full":"يعمل شاي لحد بيشتغل في الشارع","short":"شاي شغل"},{"full":"يجيب ورد لأمه","short":"ورد لأمه"},{"full":"يساعد حد في شنطة تقيلة","short":"مساعدة"},{"full":"يعمل رياضة ١٥ دقيقة ويصور","short":"رياضة"},{"full":"يقفل السوشيال ميديا ٢٤ ساعة","short":"سوشيال أوف"}],"hard":[{"full":"يدفع عشا الشلة كلها","short":"عشا الشلة"},{"full":"ممنوع يتكلم أسبوع كامل في الجروب","short":"أسبوع سكوت"},{"full":"يغسل عربيات الشلة كلها","short":"عربيات الشلة"},{"full":"هو اللي بيدفع الحساب الشهر كله","short":"حساب الشهر"},{"full":"شاي لكل الشلة أسبوع","short":"شاي أسبوع"},{"full":"ممنوع يطلب أكل بره شهر","short":"ممنوع أكل بره"},{"full":"قهوة الصبح للشلة أسبوعين","short":"قهوة أسبوعين"},{"full":"مشوارين لأي حد في الشلة","short":"مشوارين"},{"full":"يصحّي الشلة كلهم مكالمات ٧ الصبح","short":"صحيان ٧"},{"full":"يمسح ويرتب بيت القعدة لوحده","short":"ترتيب البيت"},{"full":"يطبخ عشا كامل للشلة","short":"عشا طبخ"},{"full":"فويس غنا ٣٠ ثانية في الجروب الرسمي","short":"فويس غنا"},{"full":"يكتب اعتذار ٢٠٠ كلمة ويقراه فويس","short":"اعتذار ٢٠٠"},{"full":"يلبس حاجة غريبة يوم كامل","short":"لبس غريب"},{"full":"يمشي ٥ كيلو ويبعت التتبع","short":"مشي ٥ كم"},{"full":"يعمل ٥٠ پوش أب على ٣ مرات","short":"٥٠ پوش أب"},{"full":"ينام ١١ بالليل أسبوع","short":"نوم ١١"},{"full":"يقفل السوشيال ميديا أسبوع","short":"سوشيال أسبوع"},{"full":"يجيب فطار لكل الشلة يومين ورا بعض","short":"فطار يومين"},{"full":"يدفع تذاكر سينما الشلة","short":"سينما الشلة"},{"full":"خدمة أسبوع: أي طلب صغير من الشلة","short":"خدمة أسبوع"},{"full":"يغني في أول مكالمة تجيله","short":"غنا في مكالمة"},{"full":"فيديو «أنا آسف» يتبعت للجروب الكبير","short":"فيديو اعتذار"}]}</script>
+<script id="penList" type="application/json">{"normal":[{"full":"يبعت فويس بيعتذر فيه وهو بيعيّط (تمثيل بس مقنع)","short":"فويس عياط"},{"full":"ينزل ستوري بسيلفي مكشر ومكتوب عليها «أنا محكوم عليّ بسبب…»","short":"ستوري مكشر"},{"full":"يغيّر اسمه في الجروب للي الشلة تختاره أسبوع","short":"اسم الجروب"},{"full":"يكتب في البايو بتاعه «محكوم عليّ في محكمة الشلة»","short":"بايو محكوم"},{"full":"يصور فيديو بيقلد المتهم التاني وبيتنرفز","short":"تقليد المتهم"},{"full":"يرد على أول ٣ رسايل تجيله بصوت طفل","short":"صوت طفل"},{"full":"يعمل ستوري بيسأل الشلة «أنا مذنب ولا بريء؟»","short":"ستوري استفتاء"},{"full":"يتكلم في الجروب عن التهمة كأنه مؤتمر صحفي","short":"مؤتمر صحفي"},{"full":"يطلب من الشلة تقييمه من ١٠ وينشر التقييم","short":"تقييم من ١٠"},{"full":"يبعت فويس بيقرا فيه التهمة بصوت مذيع أخبار","short":"تهمة بصوت مذيع"},{"full":"يعمل ستوري بيشكر فيه اللي حكم عليه","short":"ستوري شكر"},{"full":"يبعت فويس بيغني فيه اسم اللي حكم عليه","short":"فويس غنا"},{"full":"يعزم الشلة على ٢ شاورما","short":"٢ شاورما"},{"full":"يجيب كشري للقعدة الجاية","short":"كشري"},{"full":"يعزم الشلة على شاي وقهوة المرة الجاية","short":"شاي وقهوة"},{"full":"يدفع الحساب المرة الجاية","short":"الحساب"},{"full":"يجيب حاجة حلوة للشلة","short":"حاجة حلوة"},{"full":"يعزم أقرب واحد ليه على فطار","short":"فطار"},{"full":"يطلب بيتزا للقعدة","short":"بيتزا"},{"full":"يعزم الشلة على ترمس ولب للقعدة","short":"ترمس ولب"},{"full":"يجيب فاكهة القعدة الجاية","short":"فاكهة"},{"full":"يعزم الشلة على عصير بعد القعدة","short":"عصير"},{"full":"يجيب كنافة أو بسبوسة للشلة","short":"كنافة"},{"full":"يعزم اللي حكم عليه على حاجة يشربها","short":"عزومة الحاكم"}],"hard":[{"full":"يغيّر اسمه في الجروب للي الشلة تختاره شهر كامل","short":"اسم شهر"},{"full":"ستوري مثبت ٢٤ ساعة بسيلفي مكشر","short":"ستوري ٢٤ ساعة"},{"full":"فيديو ٦٠ ثانية بيقلد فيه الشلة واحد واحد","short":"فيديو تقليد"},{"full":"يبعت فويس عياط ٣٠ ثانية في الجروب الكبير","short":"عياط في الكبير"},{"full":"يرد بصوت طفل على أول ٣ مكالمات النهاردة","short":"صوت طفل في التليفون"},{"full":"يصور فيديو بيشرح التهمة كمؤتمر صحفي وأسئلة من الشلة","short":"مؤتمر بأسئلة"},{"full":"يعلّق تقييم الشلة ليه في ستوري ٢٤ ساعة","short":"تقييم مثبت"},{"full":"يقول لأمه إنه محكوم عليه ويصور ردها","short":"رد الأم"},{"full":"يعمل عشا للشلة في بيته","short":"عشا في البيت"},{"full":"يعزم الشلة كلها على مشويات","short":"مشويات"},{"full":"يدفع حساب القعدة كلها لوحده","short":"حساب القعدة"},{"full":"يعزم الشلة على عشا بره مرة واحدة","short":"عشا بره"},{"full":"يجيب كشري لكل الشلة مرتين ورا بعض","short":"كشري مرتين"},{"full":"يعزم الشلة على فطار كامل","short":"فطار الشلة"},{"full":"يعزم الشلة على حلويات بعد العشا","short":"حلويات بعد العشا"},{"full":"يجيب مشروبات للقعدتين الجايين","short":"مشروبات مرتين"}]}</script>
 <script>
 "use strict";
 /* splash failsafe: never let the splash trap the user */
@@ -1156,7 +1156,7 @@ var Data=(function(){
 
 function mockData(){
   var T={cases:[],votes:[],rooms:[],room_members:[]};
-  var seed={id:'cDEMO001',ref_code:'K7M2QX',accused:'علان',creator_name:'فلان',charge:'بيسحب على القعدات في آخر لحظة',
+  var seed={id:'cDEMO001',ref_code:'K7M2QX',accused:'علان',creator_name:'فلان',charge:'سابني مستنيه ساعتين في القهوة وماردش',
     happened_at:'امبارح',place:'القعدة',witness:'ترتان',status:'live',payment_verified:true,num:118,
     created_at:new Date(nowMs()-60e3).toISOString(),closes_at:new Date(nowMs()+1200e3).toISOString()};
   T.cases.push(seed);
@@ -1239,8 +1239,8 @@ window.addEventListener('orientationchange',function(){setTimeout(padView,220);}
 
 /* ---------- state ---------- */
 var CASE=null, VOTES=[], MYVOTE=null, REF=null, PENDING=null, ROOM=null, POLL=null, DEFCASE=null, TIMER_ID=0, VERDICT_RENDER_KEY=null;
-var CHARGES=['بيوصل متأخر دايمًا','بيسحب على القعدات في آخر لحظة','بياكل أكل حد من التلاجة','بياخد فلوس ومبيرجعهاش','بيوعد وميعملش','بيقول سر حد','بينام ويسيب صحابه','بيزعل من أي حاجة'];
-var PENALTIES=['يدفع العشا الجاي','يشيل صورة الحكم على واتساب ٢٤ ساعة','يجيب حلويات للشلة','يعمل القهوة للقعدة الجاية','ممنوع يتكلم في الجروب ٢٤ ساعة','يغسل عربية اللي حكم عليه'];
+var CHARGES=["قال نازل خمس دقايق واختفى ٣ ساعات","وعدني أروح معاه المشوار وقبلها بساعة قالي مش جاي","خد مني ٢٠٠ جنيه من ٣ أسابيع ومبيردش على التليفون","سابني مستنيه ساعتين في القهوة وماردش على التليفون","كلم اللي أنا معجب بيها من ورايا وقالي هزار","أكل الأكل اللي في التلاجة وكان ليا أنا ومقاليش","قال عليّ قدام الشلة إني اللي كسرت الحاجة وأنا مكنتش موجود","واخد الشاحن بتاعي من شهر ومش راجعه","قالي هجيب معايا الأكل ومجاش غير بعد ما قعدنا خلصنا","وعدني يبعتلي الفلوس يوم الجمعة ومبعتش لحد دلوقتي"];
+var PENALTIES=["يبعت فويس بيعتذر فيه وهو بيعيّط (تمثيل بس مقنع)","ينزل ستوري بسيلفي مكشر ومكتوب عليها «أنا محكوم عليّ بسبب…»","يغيّر اسمه في الجروب للي الشلة تختاره أسبوع","يكتب في البايو بتاعه «محكوم عليّ في محكمة الشلة»","يصور فيديو بيقلد المتهم التاني وبيتنرفز","يرد على أول ٣ رسايل تجيله بصوت طفل"];
 var REP_REASONS=['إساءة أو كلام وحش','بيانات حد حقيقية','قضية مكررة','اسم غلط','حاجة تانية'];
 
 function penFor(c){
@@ -1731,7 +1731,7 @@ function paintMonthCard(rows,vmap){
     +'<div style="font-size:11.5px;color:#d4a024;letter-spacing:.08em">حكم الشهر · '+esc(monthName)+'</div>'
     +'<div style="font-family:var(--kufi);font-weight:700;font-size:19px;color:var(--ivory);margin-top:6px">'+esc(top)+'</div>'
     +'<div style="font-size:13px;color:var(--muted);margin-top:4px">'+ar(byName[top])+' أحكام عليه الشهر ده</div>'
-    +(worst?'<div style="font-size:13px;color:#d4a024;margin-top:8px">أقسى عقوبة: '+esc(worst.pen)+'</div>':'')
+    +(worst?'<div style="font-size:13px;color:#d4a024;margin-top:8px">أوحش عقوبة: '+esc(worst.pen)+'</div>':'')
     +'</div>';
 }
 
@@ -1795,7 +1795,7 @@ function verdictOf(c){return verdictKindOf(c,VOTES);}
 var WHY={
   guilty:[
     'أغلبية الشلة شافت إن {a} عملها. المحكمة مقتنعة.',
-    '{g} من {n} قالوا مذنب. التهمة «{c}» ثبتت على {a}.',
+    '{g} من {n} قالوا مذنب. التهمة «{c}» لزقت في {a}.',
     'الشلة ماصدّقتش دفاع {a}. الحكم: مذنب.'
   ],
   innocent:[
@@ -1948,7 +1948,7 @@ async function startCase(id){
   try{
     var c=await withRetry(function(){return Data.getCase(id);},3,1500);
     clearTimeout(guard);
-    if(!c){showGone('القضية دي مش موجودة','يمكن اللينك ناقص أو القضية اتشالت. اطلب اللينك تاني من صاحب القضية، أو ابدأ واحدة جديدة.');return;}
+    if(!c){showGone('القضية دي مش موجودة','يمكن اللينك ناقص أو القضية اتشالت. اطلب من صاحب القضية يبعته تاني، أو اعمل قضية جديدة.');return;}
     CASE=c;
     document.title='قضية على '+c.accused+' — محكمة الشلة';
     if(USER_TOUCHED&&!isClosed(c))startMurmur();
@@ -2086,7 +2086,7 @@ function buildCardCanvas(){
   x.textAlign='right'; x.fillStyle='#141312'; x.font='700 42px '+kufi;
   x.fillText('محكمة الصحاب',W-60,124);
   x.fillStyle='#7d7666'; x.font='400 26px '+sans;
-  x.fillText('حكم واجب النفاذ في الشلة',W-60,168);
+  x.fillText('حكم لازم يتنفذ في الشلة',W-60,168);
   // accused
   var y=214+26; x.textAlign='center'; x.fillStyle='#3a3730'; x.font='400 30px '+sans;
   var acc='المتهم: '+CASE.accused;
@@ -2116,7 +2116,7 @@ function buildCardCanvas(){
   x.beginPath(); x.moveTo(70,1092); x.lineTo(W-70,1092); x.stroke(); x.setLineDash([]);
   // decision
   x.fillStyle='#8a8375'; x.font='400 26px '+sans; x.textAlign='center';
-  x.fillText('قرار المحكمة',W/2,1136);
+  x.fillText('كلمة المحكمة',W/2,1136);
   // verdict line
   x.fillStyle='#141312'; x.font='700 38px '+kufi;
   var vl=wrapText(x,'الحكم: '+d.line,W-160);
@@ -2568,7 +2568,7 @@ function demoVotes(g,i,names){
 }
 function demoCase(closed){
   return {id:'cDEMO001',ref_code:'K7M2QX',num:118,accused:'علان',creator_name:'فلان',
-    charge:'بيسحب على القعدات في آخر لحظة',happened_at:'امبارح',place:'القعدة',witness:'ترتان',
+    charge:'سابني مستنيه ساعتين في القهوة وماردش',happened_at:'امبارح',place:'القعدة',witness:'ترتان',
     status:'live',payment_verified:true,defence:'أنا قلت هتأخر ومشيت، الدنيا كانت زحمة',
     created_at:new Date(nowMs()-3600e3*3).toISOString(),
     closes_at:new Date(nowMs()+(closed?-3600e3:1200e3)).toISOString()};
@@ -2579,12 +2579,12 @@ function runDemo(mode){
   if(mode==='create'){
     go('vCreate');
     $('meInp').value='فلان';$('accusedInp').value='علان';
-    $('chargeInp').value='بيسحب على القعدات في آخر لحظة';
+    $('chargeInp').value='سابني مستنيه ساعتين في القهوة وماردش';
     $('whenInp').value='امبارح';$('whereInp').value='القعدة';$('witnessInp').value='ترتان';
     return;
   }
   if(mode==='pay'){
-    PENDING={me:'فلان',name:'علان',ch:'بيسحب على القعدات في آخر لحظة',when:'امبارح',where:'القعدة',witness:'ترتان',wa:''};
+    PENDING={me:'فلان',name:'علان',ch:'سابني مستنيه ساعتين في القهوة وماردش',when:'امبارح',where:'القعدة',witness:'ترتان',wa:''};
     REF='K7M2QX';$('payRef').textContent=REF;$('payNumWrap').hidden=false;$('btnShowNum').hidden=true;
     go('vPay');return;
   }
@@ -2648,7 +2648,7 @@ function slideIn(t,t0,el){
   el.style.opacity=String(e);
 }
 function filmFrame(t){
-  var P={me:'فلان',name:'علان',ch:'بيسحب على القعدات في آخر لحظة',when:'امبارح',where:'القعدة',witness:'ترتان',wa:''};
+  var P={me:'فلان',name:'علان',ch:'سابني مستنيه ساعتين في القهوة وماردش',when:'امبارح',where:'القعدة',witness:'ترتان',wa:''};
   if(t<1.7){
     go('vHome');
     $('homeCaseTxt').textContent='فلان ضد علان';$('homeCase').hidden=false;
@@ -2764,3 +2764,4 @@ window.addEventListener('error',function(e){
 </div>
 </body>
 </html>
+
