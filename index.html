@@ -1226,13 +1226,6 @@ var Data=(function(){
       var v=await j('votes?select=case_id&limit=5000');
       return {cases:c||[],votes:(v||[]).length};
     },
-    profile:async function(name){
-      return [
-        {id:'p1',accused:name,creator_name:'فلان',penalty:'يجيب كشري للقعدة',executed:true,status:'closed',closes_at:'2020-01-01T00:00:00Z'},
-        {id:'p2',accused:name,creator_name:'حد',penalty:'يعزم الشلة على عصير',executed:false,status:'closed',closes_at:'2020-01-01T00:00:00Z'},
-        {id:'p3',accused:'علان',creator_name:name,penalty:null,executed:false,status:'live',closes_at:'2030-01-01T00:00:00Z'}
-      ];
-    },
     record:async function(){
       var iso=new Date().toISOString();
       try{return await j('cases?select=accused,executed,closes_at&closes_at=lt.'+iso+'&limit=500');}
@@ -2908,6 +2901,13 @@ function runDemo(mode){
   if(mode==='overdue'){var c3=demoCase(true);c3.closes_at=new Date(nowMs()-4*864e5).toISOString();CASE=c3;VOTES=demoVotes(6,3);showVerdict();return;}
   if(mode==='record'){
     var mk=function(n,ex,days){return {accused:n,executed:ex,closes_at:new Date(nowMs()-days*864e5).toISOString()};};
+    Data.profile=async function(name){
+      return [
+        {id:'p1',accused:name,creator_name:'فلان',penalty:'يجيب كشري للقعدة',executed:true,status:'closed',closes_at:'2020-01-01T00:00:00Z'},
+        {id:'p2',accused:name,creator_name:'حد',penalty:'يعزم الشلة على عصير',executed:false,status:'closed',closes_at:'2020-01-01T00:00:00Z'},
+        {id:'p3',accused:'علان',creator_name:name,penalty:null,executed:false,status:'live',closes_at:'2030-01-01T00:00:00Z'}
+      ];
+    };
     Data.record=async function(){return [mk('علان',false,5),mk('علان',false,6),mk('علان',true,7),mk('ترتان',false,4),mk('ترتان',false,8),mk('سيف',true,3),mk('مروان',false,9),mk('زياد',true,2)];};
     loadRecord();return;
   }
