@@ -472,6 +472,17 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
       <h2 id="caseVs" style="font-size:30px;margin-bottom:2px">— <span class="ac" style="font-size:20px">ضد</span> —</h2>
       <div class="charge"><span class="q">«</span><span id="chargeText">—</span><span class="q">»</span></div>
       <div class="meta3" id="caseMeta"></div>
+      <div id="defenceTop" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.03)">
+        <div class="lbl" style="margin-bottom:4px">دفاع المتهم</div>
+        <p class="small" id="defenceTopTxt" style="color:var(--ivory);font-size:13.5px;line-height:1.8"></p>
+      </div>
+      <div id="evidenceWrap" hidden style="margin-top:12px">
+        <div class="lbl" style="margin-bottom:6px">الدليل</div>
+        <img id="evidenceImg" alt="دليل" style="width:100%;border-radius:12px;border:1px solid var(--line);display:block">
+      </div>
+      <div id="evidenceAddWrap" hidden style="margin-top:10px">
+        <label class="btn b-line b-sm" id="btnEvidence" style="cursor:pointer">حط دليل بالصورة<input type="file" accept="image/*" id="evidenceFile" hidden></label>
+      </div>
       <div class="tbar" id="caseBar" style="margin-top:14px"><i class="g" id="caseBarG" style="width:0"></i><i class="i" id="caseBarI" style="width:0"></i></div>
       <div class="legend" id="caseLegend"><span>مذنب <b id="lgG">٠</b></span><span>بريء <b id="lgI">٠</b></span></div>
       <div class="panel" style="margin-top:14px">
@@ -549,6 +560,7 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         </div>
         <div class="cacc">المتهم: <b id="cAccused">—</b></div>
         <div class="ccharge" id="cCharge">—</div>
+        <img id="cEvidence" alt="دليل" style="display:none;width:100%;border-radius:10px;margin-top:10px;border:1px solid #cdc0a4">
         <div class="cstampwrap"><div class="cstamp" id="cStamp">مذنب</div><div class="cstamp rep" id="cRep" hidden>عائد</div></div>
         <div class="cdiv"></div>
         <div class="cdec">كلمة المحكمة</div>
@@ -642,6 +654,24 @@ textarea.inp{height:auto;padding:14px;line-height:1.7;resize:none}
         <button class="btn b-accent b-sm" id="btnRoomCase">افتح قضية</button>
         <button class="btn b-wa b-sm" id="btnRoomShare">اللينك</button>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ S13 profile ============ -->
+  <section class="view" id="vProfile">
+    <div class="body tight">
+      <div class="eyebrow">ملف اللاعب</div>
+      <h1 id="profName" style="font-size:28px;margin-bottom:10px">—</h1>
+      <div class="panel">
+        <div class="prow"><span>اتحاكم</span><b id="profAccused">—</b></div>
+        <div class="prow"><span>اتحكم عليه</span><b id="profConvicted">—</b></div>
+        <div class="prow"><span>عقوبات نفّذها</span><b id="profExecuted">—</b></div>
+        <div class="prow"><span>قضايا فتحها</span><b id="profOpened">—</b></div>
+      </div>
+      <p class="small" id="profMsg" style="margin-top:12px"></p>
+    </div>
+    <div class="dock">
+      <button class="btn b-line b-sm" id="profBack">رجوع</button>
     </div>
   </section>
 
@@ -914,7 +944,7 @@ try{if(localStorage.getItem('sb_mute')==='1')MUTED=true;}catch(e){}
 paintMute();
 
 /* ---------- navigation ---------- */
-var BACKMAP={vGroup:'vHome',vCreate:'vHome',vPay:'vCreate',vCode:'vHome',vCase:'vHome',vVerdict:'vCase',vRoom:'vHome',vDefend:'vCase',vRecord:'vHome',vReport:'vHome',vAccused:'vCase',vAdmin:'vHome'};
+var BACKMAP={vProfile:'vHome',vGroup:'vHome',vCreate:'vHome',vPay:'vCreate',vCode:'vHome',vCase:'vHome',vVerdict:'vCase',vRoom:'vHome',vDefend:'vCase',vRecord:'vHome',vReport:'vHome',vAccused:'vCase',vAdmin:'vHome'};
 function goBack(){
   var p=BACKMAP[CUR];
   if(CUR==='vPay')p=(PENDING&&PENDING.kind==='permit'&&CASE)?'vVerdict':((PENDING&&PENDING.kind==='room')?'vRoom':'vCreate');
@@ -927,6 +957,7 @@ function goBack(){
 if($('btnGoneNew'))$('btnGoneNew').onclick=function(){location.href=base;};
 if($('btnGoneRetry'))$('btnGoneRetry').onclick=function(){if(LAST_CASE_ID)startCase(LAST_CASE_ID);else location.reload();};
 if($('btnCardPreview'))$('btnCardPreview').onclick=function(){ if(CASE) showVerdict(); };
+if($('cAccused')){$('cAccused').style.cursor='pointer';$('cAccused').onclick=function(){if(CASE)openProfile(CASE.accused);};}
 function paintExecVideo(stage){
   try{
     var has=!!(CASE&&CASE.exec_video);
@@ -1120,6 +1151,15 @@ var Data=(function(){
         try{return await j(q+'vote,voter,voter_name,created_at&order=created_at.asc');}
         catch(e2){return await j(q+'vote,voter');}
       }
+    },
+    profile:async function(name){
+      var n=encodeURIComponent(name);
+      return await j('cases?or=(accused.eq.'+n+',creator_name.eq.'+n+')&select=id,accused,creator_name,penalty,executed,status,closes_at&limit=200')||[];
+    },
+    setEvidence:async function(id,url){
+      var r=await sf(SB+'/rest/v1/rpc/set_evidence',{method:'POST',headers:H,body:JSON.stringify({p_case:id,p_url:url})});
+      if(!r.ok)throw new Error('ev');
+      return true;
     },
     setPenalty:async function(id,pen){
       var r=await sf(SB+'/rest/v1/rpc/set_penalty',{method:'POST',headers:H,body:JSON.stringify({p_case:id,p_pen:pen})});
@@ -1330,6 +1370,7 @@ var DOCK_LAYOUT={
   vGroup:['grpNew','grpShare','grpHome'],
   vRoom:['roomPayBtn','roomJoinBtn','roomErrorHome','roomActions'],
   vRecord:['recHome'],
+  vProfile:['profBack'],
   vPay:['btnSendReceipt','payBack']
 };
 function applyDockOrder(){
@@ -1970,8 +2011,54 @@ function paintCase(){
   paintVoteLog();
   if(c.defence){$('defenceWrap').hidden=false;$('defenceTxt').textContent='«'+c.defence+'»';}
   else $('defenceWrap').hidden=true;
+  if($('defenceTop')){
+    if(c.defence){$('defenceTop').hidden=false;$('defenceTopTxt').textContent='«'+c.defence+'»';}
+    else $('defenceTop').hidden=true;
+  }
+  if($('evidenceWrap')){
+    if(c.evidence_url){$('evidenceWrap').hidden=false;$('evidenceImg').src=c.evidence_url;}
+    else $('evidenceWrap').hidden=true;
+  }
+  if($('evidenceAddWrap'))$('evidenceAddWrap').hidden=!(isMine(c)&&!c.evidence_url&&!isClosed(c));
   startTimer();
 }
+async function openProfile(name){
+  name=String(name||'').trim(); if(!name)return;
+  go('vProfile');
+  $('profName').textContent=name;
+  ['profAccused','profConvicted','profExecuted','profOpened'].forEach(function(k){if($(k))$(k).textContent='…';});
+  if($('profMsg'))$('profMsg').textContent='';
+  try{
+    var rows=await Data.profile(name)||[];
+    var acc=0,conv=0,ex=0,op=0;
+    rows.forEach(function(r){
+      if((r.accused||'')===name){acc++; if(r.penalty)conv++; if(r.executed)ex++;}
+      if((r.creator_name||'')===name)op++;
+    });
+    if($('profAccused'))$('profAccused').textContent=ar(acc);
+    if($('profConvicted'))$('profConvicted').textContent=ar(conv);
+    if($('profExecuted'))$('profExecuted').textContent=ar(ex);
+    if($('profOpened'))$('profOpened').textContent=ar(op);
+    if(!rows.length&&$('profMsg'))$('profMsg').textContent='مفيش حاجة لسه على الاسم ده.';
+  }catch(e){ if($('profMsg'))$('profMsg').textContent='مش قادرين نجيب الملف دلوقتي.'; }
+}
+if($('profBack'))$('profBack').onclick=function(){goBack();};
+if($('evidenceFile'))$('evidenceFile').onchange=async function(){
+  var f=this.files&&this.files[0], inp=this; if(!f||!CASE)return;
+  toast('بنرفع الدليل…');
+  try{
+    var blob=f; try{blob=await shrinkImg(f);}catch(e){blob=f;}
+    var path='ev-'+CASE.id+'-'+Date.now()+'.jpg';
+    var r=await sf(SB+'/storage/v1/object/receipts/'+path,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
+    if(!r.ok)throw new Error('up');
+    var url=SB+'/storage/v1/object/public/receipts/'+path;
+    await Data.setEvidence(CASE.id,url);
+    CASE.evidence_url=url;
+    paintCase();
+    toast('الدليل اتحفظ ✓');
+  }catch(e){ toast('مش قادرين نرفع الدليل — جرّب تاني'); }
+  inp.value='';
+};
 function paintVoteLog(){
   var wrap=$('juryWrap'), box=$('voteLog');
   if(!wrap||!box)return;
@@ -2388,6 +2475,10 @@ function showVerdict(){
   $('cBadge').textContent='قضية رقم '+caseNo(CASE);
   $('cAccused').textContent=CASE.accused;
   $('cCharge').textContent=CASE.charge;
+  if($('cEvidence')){
+    if(CASE.evidence_url){$('cEvidence').src=CASE.evidence_url;$('cEvidence').style.display='block';}
+    else $('cEvidence').style.display='none';
+  }
   $('cStamp').textContent=stampTxt;
   try{
     var isRep=(CASE&&CASE.__prev>0&&(v.kind==='guilty'||v.kind==='tie'));
@@ -2562,6 +2653,8 @@ async function loadRecord(){
     bits.push(x.v.ex?ar(x.v.ex)+' اتنفذ':'ولا عقوبة اتنفذت');
     bits.push(x.v.n?ar(x.v.n)+' لسه متنفَّذش':'مفيش متأخر');
     d.innerHTML='<b>'+esc(x.k)+'</b><span>'+bits.join(' · ')+' · من '+ar(x.v.all)+' قضية</span>';
+    d.style.cursor='pointer';
+    d.onclick=function(){openProfile(x.k);};
     box.appendChild(d);
   });
 }
